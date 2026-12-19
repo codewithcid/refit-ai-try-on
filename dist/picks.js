@@ -467,7 +467,7 @@ export function picks(ctx){
  $('#pickZip').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openZip(f)}
  if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
    fetch('/practice.zip',{method:'HEAD'}).then(r=>{if(!closed&&r.ok&&r.headers.get('content-type')==='application/zip')$('#localSet').hidden=false}).catch(()=>{})
-   $('#localSet').onclick=()=>openZip(fetch('/practice.zip').then(r=>r.blob()),true)
+   $('#localSet').onclick=()=>openZip(fetch('/practice.zip',{redirect:'error'}),true)
  }
  layout()
  if(state.files){const f=state.files;delete state.files;changeFrames(f)}

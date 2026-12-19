@@ -85,13 +85,39 @@ function checkDirectory(buffer){
  }
  if(pos!==end)throw Error()
 }
+// WebView2 can fail to spool the full local archive as a temporary Blob
+// when its profile drive is low on space. Read directly into bounded memory.
+async function bundledZip(response){
+ const size=Number(response.headers.get('content-length'))
+ if(!response.ok||!response.body||response.headers.get('content-type')!=='application/zip'||
+    !Number.isSafeInteger(size)||size<=0||size>100*1024**2){
+   await response.body?.cancel()
+   throw Error('Expected the bundled sample ZIP under 100 MB.')
+ }
+ const reader=response.body.getReader(),bytes=new Uint8Array(size)
+ let offset=0
+ try{
+   for(;;){
+     const {done,value}=await reader.read()
+     if(done)break
+     if(value.length>size-offset)throw Error('Unexpected ZIP length.')
+     bytes.set(value,offset)
+     offset+=value.length
+   }
+   if(offset!==size)throw Error('Incomplete ZIP.')
+   return bytes.buffer
+ }finally{
+   await reader.cancel().catch(()=>{})
+   reader.releaseLock()
+ }
+}
 export async function gallery(file){
  if(!file||file.size>100*1024**2)throw Error('Choose the sample gallery ZIP under 100 MB.')
  const {unzipSync}=await import('./assets/archive.js')
  const selected=new Map(),faces=[],frames=[]
  let bytes=0
  try{
-   const buffer=await file.arrayBuffer()
+   const buffer=file instanceof Response?await bundledZip(file):await file.arrayBuffer()
    checkDirectory(buffer)
    const files=unzipSync(new Uint8Array(buffer),{filter:f=>{
      const match=f.name.match(/(?:^|\/)assets\/thumbs\/(pid\/\d{1,45}|chars\/[\w -]{1,128})\.jpg$/i)

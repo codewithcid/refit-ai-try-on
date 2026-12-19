@@ -54,6 +54,19 @@ test('gallery import accepts only the preview image paths inside a ZIP',async()=
  await assert.rejects(()=>gallery(new Blob([bytes])),/ZIP/)
  await assert.rejects(()=>gallery({size:101*1024**2}),/100 MB/)
 })
+test('the bundled gallery avoids disk-backed blobs and enforces the declared size',async()=>{
+ const zip=zipSync(sample())
+ const response=(size=zip.length)=>new Response(zip,{headers:{'Content-Type':'application/zip','Content-Length':String(size)}})
+ const source=response()
+ source.blob=()=>assert.fail('The bundled archive should stay in memory')
+ const {faces,frames}=await gallery(source)
+ assert.equal(faces[0].name,'Face.jpg')
+ assert.equal(frames[0].name,'123.jpg')
+ for(const size of [0,zip.length-1,zip.length+1,101*1024**2]){
+   await assert.rejects(gallery(response(size)),/ZIP/)
+ }
+ await assert.rejects(gallery(new Response('unavailable',{status:404})),/ZIP/)
+})
 test('stored and compressed archives classify case-insensitive paths and reject duplicate IDs',async()=>{
  for(const level of [0,6]){
    const zip=zipSync({'Assets/Thumbs/CHARS/Face.JPG':preview(),'Assets/Thumbs/PID/7.jpg':preview()},{level})
