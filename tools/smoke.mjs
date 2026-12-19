@@ -44,7 +44,7 @@ await click('.exitMirror')
 console.log('resize, slider, reopen, reduced motion passed')
 await page.evaluate(()=>location.hash='fit')
 await click('[data-action="live"]')
-await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Find both pink markers')
+await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='No glasses detected')
 console.log('shared tracker OK')
 await click('[data-action="cancel"]')
 } catch(e){console.error(e);console.log(await page.locator('dialog').textContent());await shot('error');process.exitCode=1}

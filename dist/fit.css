@@ -1,0 +1,94 @@
+/* FitCheck uses measurements in face coordinates, never screen pixels. */
+.fitLive{gap:clamp(16px,2vw,28px)}
+.fitLive .video{display:grid;align-items:center;background:#17221f;min-height:240px}
+.fitLive #feed{height:auto;max-height:54vh}
+.fitLive .video .badge{background:#17221fe6;left:16px;bottom:16px;display:flex;gap:9px;align-items:center;font-weight:600;font-size:.83rem}
+.fitLive .badge:before,.fitReadout strong[data-tone]:before{
+ content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c5c6c1;flex:none}
+.fitLive .badge[data-lock=yes]:before{background:#6efddd}
+.fitKey{display:flex;flex-wrap:wrap;align-items:center;gap:9px 20px;color:#444944;font-size:.81rem;font-weight:600;margin:16px 0 10px}
+.fitKey span{display:flex;gap:7px;align-items:center}
+.fitKey span:before{content:"";height:7px;width:7px;border-radius:100%;border:1.5px solid #676960;background:white}
+.fitKey span:nth-child(2):before{background:#85eed6;border-color:#096454}
+.fitKey span:last-child:before{border:none;border-top:2px dashed #b48942;width:16px;height:0;border-radius:0;background:none}
+.fitPreview p{max-width:55ch;font-size:.87rem}
+.fitLive .panel{padding:clamp(18px,2vw,28px)}
+.fitLive .eyebrow{margin:0}
+#fitCount{font-size:.78rem;color:#60594e;font-weight:600;font-variant-numeric:tabular-nums}
+.fitLive h2{font-size:clamp(1.45rem,2vw,1.84rem);margin:7px 0 0}
+.fitLive #hint{font-size:.92rem;line-height:1.46;margin:8px 0 15px;min-height:2.92em}
+.fitLive progress{height:6px;display:block;margin:10px 0 0;border:0;overflow:hidden;border-radius:4px}
+.fitLive progress::-webkit-progress-bar{background:#ebeae4}
+.fitLive progress::-webkit-progress-value{background:#146b59}
+.fitReadout{border:1px solid #e1e4dd;background:#fafaf7;border-radius:7px;margin-bottom:16px;padding:14px 16px}
+#fitVerdict{display:flex;gap:8px;align-items:center;font-size:.91rem;color:#505750}
+#fitVerdict[data-tone=steady]{color:#0b6451}
+#fitVerdict[data-tone=steady]:before{background:#11846c}
+#fitVerdict[data-tone=change]{color:#90501c}
+#fitVerdict[data-tone=change]:before{background:#c37b2d}
+.fitReadout button{font-size:.77rem;gap:5px;color:#345a50;padding:4px 0;white-space:nowrap}
+.fitReadout .between button:enabled:hover{text-decoration:underline}
+.fitReadout .between{gap:8px}
+.fitNumbers{display:grid;grid-template-columns:1fr 1fr;margin:13px 0 7px}
+.fitNumbers button{display:grid;gap:2px;justify-content:start;text-align:left;padding:2px 0 6px;border-bottom:2px solid transparent;color:var(--ink)}
+.fitNumbers button[aria-pressed=true]{border-bottom-color:var(--teal)}
+.fitNumbers button[aria-pressed=true] span{font-weight:700;color:var(--teal)}
+.fitNumbers button+button{border-left:1px solid #dedfd8;padding-left:18px}
+.fitNumbers button:hover{background:#eff3ef}
+.fitNumbers span,#fitBand{font-size:.78rem;font-weight:500;color:#575b54}
+.fitNumbers strong{font-size:clamp(1.35rem,2.15vw,2rem);line-height:1.23;letter-spacing:-.04em;font-weight:600;font-variant-numeric:tabular-nums}
+.fitPlot{display:block;width:100%;height:100%;overflow:visible}
+#fitSignal{height:55px;border-block:1px solid #e3e5df;background:#fff}
+#fitSignal:empty{background:linear-gradient(transparent 49%,#caced0 49% 51%,transparent 51%)}
+#fitBand{margin-top:7px;font-size:.76rem;font-variant-numeric:tabular-nums}
+.fitLive .row{gap:10px;flex-wrap:wrap}
+.fitLive .row button{min-height:43px;font-size:.87rem;padding:0 15px}
+.fitLive .text{font-size:.85rem;min-height:30px;padding:0;margin-top:10px}
+.fitSelect{display:flex;gap:4px;padding:3px;background:#f0efeb;border-radius:5px}
+.fitSelect button{flex:1;padding:7px 2px;font-size:.83rem;font-weight:650;border-radius:4px;color:#565850}
+.fitSelect button[aria-pressed=true]{background:white;color:#0c604f;box-shadow:0 1px 3px #162b2521}
+.holdViewer,#fitAxis{margin-top:16px}
+#fitStrip{overflow:hidden;border-radius:6px;background:#192621;margin-bottom:6px}
+#fitStrip canvas{width:100%;height:auto;max-height:none}
+#fitHistory{height:92px;margin:8px 0;border-block:1px solid var(--line)}
+#fitEvidence .small{font-size:.82rem;margin:7px 0;line-height:1.5}
+@media(min-width:801px) and (max-height:820px){
+ .page:has(.fitLive) .intro{margin:19px 0 17px}
+ .page:has(.fitLive) .intro h1{font-size:2.85rem}
+ .page:has(.fitLive) .intro p{font-size:.99rem;margin-top:3px}
+ .fitLive .panel{padding:18px 21px}
+ .fitLive #hint{margin:7px 0 11px}
+ #fitSignal{height:42px}
+ .fitLive .fitReadout{padding:10px 14px;margin-bottom:12px}
+ .fitLive .fitNumbers{margin:7px 0}
+}
+@media(max-width:800px){
+ .fitResult>section:last-child{order:-1}
+ .fitLive{grid-template-columns:minmax(0,1fr);gap:12px}
+ .page:has(.fitLive) .intro{margin:16px 0 12px}
+ .page:has(.fitLive) .intro h1{font-size:2.1rem}
+ .page:has(.fitLive) .intro p,.fitPreview p{display:none}
+ .fitLive .video{min-height:0}
+ .fitLive #feed{max-height:35vh}
+ .fitLive .video .badge{bottom:9px;left:10px;padding:6px 10px;font-size:.76rem}
+ .fitKey{font-size:.72rem;margin:9px 0 0;gap:5px 12px}
+ .fitLive .panel{padding:16px}
+ .fitLive .fitReadout{padding:9px 12px;margin-bottom:12px}
+ .fitLive #hint{font-size:.85rem;margin:6px 0 10px;min-height:0}
+ .fitNumbers{margin:7px 0}
+ .fitLive .row button{padding:0 11px;font-size:.8rem}
+ #fitSignal{height:38px}
+}
+@media(max-width:420px){
+ .fitLive .panel{padding:13px}
+ .fitKey{font-size:.68rem;gap:4px 9px}
+ .fitLive .row{gap:5px}
+ .fitLive .row button{padding:0 8px;gap:5px}
+ #fitVerdict{font-size:.83rem}
+ .fitLive .fitReadout{padding-inline:10px}
+}
+@media(max-width:360px){
+ .fitLive .row button svg{display:none}
+ .fitLive .row button{padding:0 6px}
+ .fitLive .row button{font-size:.77rem}
+}

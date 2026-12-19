@@ -1,4 +1,4 @@
-import {N,outline} from './engine.js'
+import {N,outline,quantile} from './engine.js'
 
 // Independent of the ranker's kind, over, preferred and error fields.
 // Only the catalogue and measured contour can authorise a shortlist write.
@@ -27,6 +27,22 @@ export function authorise(request,rad,catalogue){
 }
 export function checkFit(r){
  if(!r||typeof r.sample!=='boolean'||!Number.isFinite(r.tilt)||!Number.isFinite(r.sample?r.range:r.vertical))return false
+ if(!Array.isArray(r.trace)||r.trace.length<2||r.trace.length>500||!r.trace.every(Number.isFinite))return false
+ if(!r.sample){
+  if(!Number.isInteger(r.split)||r.split<6||r.trace.length-r.split<6)return false
+  // Validate new two-axis reports while retaining earlier one-trace reports.
+  if('tiltTrace' in r||'verticalBand' in r){
+   for(const [trace,raw,net,band,min,max] of [
+    [r.trace,r.rawY,r.vertical,r.verticalBand,1.1,2.2],
+    [r.tiltTrace,r.rawRoll,r.tilt,r.tiltBand,.85,1.8]
+   ]){
+    if(!Array.isArray(trace)||trace.length!==r.trace.length||!trace.every(Number.isFinite))return false
+    if(!Number.isFinite(band)||band<min||band>=max||!Number.isFinite(raw))return false
+    if(Math.abs(quantile(trace.slice(0,r.split),.5))>.001||Math.abs(quantile(trace.slice(r.split),.5)-raw)>.001)return false
+    if(net!==(Math.abs(raw)<=band?0:raw))return false
+   }
+  }
+ }
  const flag=r.sample?r.range>=4:Math.abs(r.vertical)>=2.2||Math.abs(r.tilt)>=1.8
  return flag===r.flagged
 }

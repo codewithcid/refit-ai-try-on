@@ -97,7 +97,7 @@ The repository includes only the attributed research subset and illustrative cat
 4. **ReFrame → Outside trace.** See why the candidate is withheld. Return to **Close outline**, save a candidate, then reopen it in Passport. The comparison uses the active catalogue.
 5. **Passport → Checks.** Select the live try-on in Run history for detector latency and tracking gaps. Run the regression suite, then try **Override → Verify request → Run related test**. The blocked request and its related fixture run locally.
 
-For a real FitCheck use a physical frame and two bright magenta hinge stickers. For a real ReFrame use a dark outline on paper and a measured width. A virtual overlay cannot tell how a physical frame moves or whether lenses can be transferred.
+For a live FitCheck, wear your own glasses. Add two bright pink hinge stickers for a measured report. For ReFrame use a dark outline on paper and a measured width. A virtual overlay cannot tell how a physical frame moves or whether lenses can be transferred.
 
 ## Local and mobile options
 
@@ -111,7 +111,7 @@ For a phone, open the [HTTPS deployment](https://refit-vision-hack.vercel.app/) 
 | --- | --- | --- |
 | [Studio](dist/campaign.js) | Generated campaign images, 3D model and catalogue | The current renderer and mesh move into live AR |
 | [Live mirror](dist/mirror.js) | Camera → local face landmarks → filtered head pose | 3D try-on, frame switching and optional favourite |
-| [FitCheck](dist/fit.js) | Physical hinge markers or a labelled study recording | A report with movement, tilt and an adjustable-pad preference |
+| [FitCheck](dist/fit.js) | Physical glasses, optional hinge markers or a labelled study recording | Live rim comparison, plus a report for the marked test or study replay |
 | [ReFrame](dist/lens.js) | Measured outline + catalogue + optional fit report | Ranked frames, contour overlay and independent save decision |
 | [Passport](dist/passport.js) | Favourites, reports, selections and linked measurements | Reopen a style, reuse a report, compare again, delete or export |
 | [Store visit](dist/visit.js) | One or two frame references and optional local profile | [Seven-day link](dist/store-pass.js) and a separate, temporary staff checklist |
@@ -146,9 +146,15 @@ Other catalogue frames use extruded outlines, curved temples, a bridge, pads and
 
 ### FitCheck and ReFrame
 
-**Physical FitCheck.** Put a roughly 5 mm magenta sticker on each outer hinge. Face the camera at eye level. Hold still for 2.2 s, nod gently during 3.6 s, then hold for another 2.2 s. The first 350 ms of each hold are ignored. The app checks the return pose against the starting nose position. It does not verify that a nod happened.
+**See a change for yourself.** Open FitCheck → Open camera. Wear your glasses and face forward in even light. [Rim detection](dist/eyewear.js) looks for the bridge and both lower rims. The [preview](dist/rim-preview.js) compares their positions relative to the outer eye corners. Choose **Compare views** and switch between the aligned starting and current images. **Reset zero** sets a new reference. This preview is an estimate. Thin, transparent or low rims, shadows and glare can confuse it.
 
-[engine.js](dist/engine.js) segments coloured pixels and extracts four-connected components. It projects the hinge midpoint and angle onto axes defined by the outer eye corners. Each hold needs at least six readings. A vertical p90−p10 spread above 2.6 percentage points prompts a retry. A median shift of at least 2.2% of eye-corner separation or tilt change of at least 1.8° in either direction flags a review. These are provisional demo settings.
+**Read the panel.** Positive vertical shift means down, as a percentage of the distance between the outer eye corners. Tilt is in degrees. Select either reading to see its history. The green band shows how much variation counts as steady. The rim preview uses ±2% and ±2°. A dash means there is no reliable reading. The camera distinguishes **No glasses detected**, a missing face and incomplete hinge tracking. If the rims are hard to see, try the marked test.
+
+**Measure a physical frame.** Place a bright pink sticker about 5 mm wide on each outer hinge. Wait for both dots to settle, then choose **Begin test**. Hold still for 2.2 seconds, nod gently during the next 3.6 seconds and hold again for 2.2 seconds. [FitSession](dist/fit-motion.js) excludes the nod interval and the first 350 ms of each hold, checks head pose and marker spacing, and rejects interrupted or unstable holds. It does not verify that a nod happened.
+
+**Check the evidence.** [The measurement code](dist/engine.js) compares the two hold medians in eye-relative coordinates, with at least six readings per hold. It estimates separate noise bands from eye span and observed variation, with minimums of 1.1% and 0.85°. Live changes require agreement from four of five recent readings. The report shows the differences before filtering, both traces and an aligned first/final hold comparison. Changes inside the band display as zero. A shift of at least 2.2% or tilt change of at least 1.8° flags a review. These are provisional demo thresholds. The comparison images stay in memory and are excluded from saved reports and Passport QR handoffs.
+
+**Reproduce the camera checks.** With Chrome installed, run `npm ci --prefix tools`, then `node tools/verify-fit.mjs` and `node tools/verify-fit.mjs --mobile`. The checks feed a simulated camera into the real browser tracker, including a stationary frame, a known 5.5% drop and marker loss. These controlled inputs test the behaviour of the software. Real-world accuracy still needs evaluation across wearers, frames and lighting.
 
 **Study replay.** The four ten-second recordings come from one participant. Vertical and roll ranges use p95−p05. The vertical review threshold here is 4 mm. The study uses motion capture in millimetres. The webcam uses relative units. The study illustrates the workflow and cannot validate webcam accuracy.
 

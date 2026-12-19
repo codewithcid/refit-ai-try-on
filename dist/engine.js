@@ -13,17 +13,37 @@ export function quantile(xs,q){
   const arr=[...xs].sort((a,b)=>a-b)
   return arr[Math.floor(q*(arr.length-1))]
 }
+// Learn a repeatability band from quiet samples. Never claim sub-pixel
+// precision or let an unstable hold expand the band enough to mask a slip.
+export function holdStats(set){
+  const stats=key=>{
+    const v=set.map(p=>p[key]),center=quantile(v,.5)
+    const mad=quantile(v.map(x=>Math.abs(x-center)),.5)
+    return {center,spread:quantile(v,.9)-quantile(v,.1),mad}
+  }
+  const y=stats('y'),roll=stats('roll')
+  const span=quantile(set.map(p=>p.span).filter(Number.isFinite),.5)??150
+  const verticalBand=Math.max(1.1,135/span,3*y.mad),tiltBand=Math.max(.85,85/span,3*roll.mad)
+  return {y:y.center,roll:roll.center,verticalBand,tiltBand,
+    stable:y.spread<=2.6&&roll.spread<=2&&verticalBand<2.2&&tiltBand<1.8}
+}
+export function compareMotion(base,end){
+  const verticalBand=Math.max(base.verticalBand,end.verticalBand)
+  const tiltBand=Math.max(base.tiltBand,end.tiltBand)
+  const rawY=end.y-base.y,rawRoll=end.roll-base.roll
+  const vertical=Math.abs(rawY)<=verticalBand?0:rawY
+  const tilt=Math.abs(rawRoll)<=tiltBand?0:rawRoll
+  return {vertical,tilt,verticalBand,tiltBand,rawY,rawRoll,
+    flagged:Math.abs(vertical)>=2.2||Math.abs(tilt)>=1.8}
+}
 export function assess(start,end){
   if([start,end].some(set=>set.some(p=>!Number.isFinite(p?.y)||!Number.isFinite(p?.roll))))throw Error('Invalid readings. Repeat both holds.')
   if([start,end].some(set=>set.length<6))throw Error('Too few readings. Keep both markers visible and look straight into the camera.')
-  const med=(set,key)=>quantile(set.map(p=>p[key]),.5)
-  for(const set of [start,end]){
-    const v=set.map(p=>p.y)
-    if(quantile(v,.9)-quantile(v,.1)>2.6)throw Error('The markers moved during a hold. Keep still at the start and end, then repeat.')
-  }
-  const vertical=med(end,'y')-med(start,'y'), tilt=med(end,'roll')-med(start,'roll')
-  const flagged=Math.abs(vertical)>=2.2||Math.abs(tilt)>=1.8
-  return {vertical,tilt,flagged,trace:[...start,...end].map(p=>+(p.y-med(start,'y')).toFixed(3)),split:start.length}
+  const first=holdStats(start),last=holdStats(end)
+  if(!first.stable||!last.stable)throw Error('Tracking varied too much. Move closer and hold still at the start and end.')
+  const all=start.concat(end)
+  return {...compareMotion(first,last),trace:all.map(p=>+(p.y-first.y).toFixed(3)),
+    tiltTrace:all.map(p=>+(p.roll-first.roll).toFixed(3)),split:start.length}
 }
 // Connected components in a binary mask. 4-neighbour fill without row wrap.
 export function blobs(mask,w,h,min){
@@ -44,23 +64,45 @@ export function blobs(mask,w,h,min){
   }
   return list.sort((a,b)=>b.n-a.n)
 }
-export function markers(image,L,R){
-  const {data,width:w,height:h}=image,mask=new Uint8Array(w*h)
-  const d=R.x-L.x
-  if(d<62)return null
-  for(let y=Math.max(0,Math.floor(L.y-d*.5));y<Math.min(h,R.y+d*.5);y++)
-    for(let x=Math.max(0,Math.floor(L.x-d*.6));x<Math.min(w,R.x+d*.6);x++){
-      const p=y*w+x,[r,g,b]=[data[p*4],data[p*4+1],data[p*4+2]]
-      if(r>115&&r-g>55&&b-g>19&&b>r*.43)mask[p]=1
+// Inspect only the two hinge neighbourhoods. Reject competing pairs rather
+// than letting a pink object in the background replace one of the dots.
+export function hingePair(image,L,R){
+  const {data,width:w,height:h}=image
+  const d=Math.hypot(R.x-L.x,R.y-L.y)
+  const missing={count:0,pair:null}
+  if(!Number.isFinite(d)||d<62||R.x-L.x<.8*d)return missing
+  function candidates(eye,side){
+    const x0=Math.max(0,Math.floor(eye.x-(side<0 ? .57 : .14)*d))
+    const x1=Math.min(w,Math.ceil(eye.x+(side<0 ? .14 : .57)*d))
+    const y0=Math.max(0,Math.floor(eye.y-.49*d)),y1=Math.min(h,Math.ceil(eye.y+.49*d))
+    const width=x1-x0,height=y1-y0
+    if(width<=0||height<=0)return []
+    const mask=new Uint8Array(width*height)
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const i=((y+y0)*w+x+x0)*4,r=data[i],g=data[i+1],b=data[i+2]
+      if(r>115&&r-g>55&&b-g>25&&b>r*.45)mask[y*width+x]=1
     }
-  const c=blobs(mask,w,h,5).filter(m=>m.n<d*d*.035)
-  const left=c.find(p=>p.x<L.x+d*.16),right=c.find(p=>p.x>R.x-d*.16)
-  if(left&&right){
-    const value=measure(L,R,left,right)
-    if(value)return {left,right,value}
+    return blobs(mask,width,height,Math.max(5,d*d*.00032)).filter(m=>{
+      const a=m.x1-m.x0+1,b=m.y1-m.y0+1
+      return m.n<=d*d*.016&&m.n>=.38*a*b&&Math.max(a,b)<=.15*d&&
+        (Math.max(a,b)<=6||Math.max(a,b)<=2.6*Math.min(a,b))
+    }).map(m=>({x:m.x+x0,y:m.y+y0,n:m.n}))
   }
-  return null
+  const a=candidates(L,-1),b=candidates(R,1)
+  const count=Number(!!a.length)+Number(!!b.length)
+  if(count<2)return {count,pair:null}
+  let pair=null
+  for(const left of a)for(const right of b){
+    const width=Math.hypot(left.x-right.x,left.y-right.y)/d
+    if(width<.98||width>1.94||Math.max(left.n,right.n)>3.2*Math.min(left.n,right.n))continue
+    const value=measure(L,R,left,right)
+    if(!value||Math.abs(value.roll)>13)continue
+    if(pair)return {count,pair:null}
+    pair={left,right,value:{...value,span:d,width}}
+  }
+  return {count,pair}
 }
+export const markers=(image,L,R)=>hingePair(image,L,R).pair
 export const N=180
 const polar=(fn)=>Array.from({length:N},(_,i)=>{const t=i*2*Math.PI/N;return fn(Math.cos(t),Math.sin(t),i)})
 export function outline({width,height,power}){
