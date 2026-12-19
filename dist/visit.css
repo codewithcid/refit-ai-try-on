@@ -10,7 +10,7 @@
 .visitDialog:has(iframe){width:min(1120px,96vw)}
 .visitDialog::backdrop{background:#051719b5;backdrop-filter:blur(10px)}
 .visitHead,.visitHead span,.visitActions,.visitItem{display:flex;align-items:center;gap:12px}
-.visitHead{justify-content:space-between;border-bottom:1px solid #1f302e29;padding:10px 24px}
+.visitHead{position:sticky;top:0;z-index:2;background:#fffcf6;justify-content:space-between;border-bottom:1px solid #1f302e29;padding:10px 24px}
 .visitHead span,.visitKicker,.visitItem small{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:650}
 .visitHead button{width:42px;height:42px}
 .visitHead .passChip{color:#957043}
@@ -50,6 +50,14 @@
 .visitCode b{font-size:1.2rem}.visitCode span{margin-top:4px;font-size:.86rem;color:#576966}
 .visitDialog>.visitPrivacy{margin:24px 28px 15px}.visitDialog>.visitActions{margin:0 28px 24px}
 .visitPreview>button{margin:14px 22px}.visitPreview iframe{width:100%;height:min(76dvh,810px);display:block;border:none}
+.visitCloud{display:flex;gap:18px;align-items:center;justify-content:space-between;background:#e9f1eb;color:#264a43;border-radius:9px;padding:16px 18px;font-size:.84rem;line-height:1.45;margin-bottom:18px}
+.visitDialog>.visitCloud{margin:0 26px 26px}
+.visitCloud strong,.visitCloud span{display:block}
+.visitCloud strong{color:#113e36;font-size:.92rem;margin-bottom:3px}
+.visitCloud strong.visitCloudNote{color:#74361b;margin-bottom:8px}
+.visitCode .visitCloudNote{max-width:30ch;font-size:.85rem;line-height:1.4;color:#773818;background:#fff2d8;border-radius:6px;padding:9px 12px;margin-top:9px}
+.visitCloud button.outline{flex:none;font-size:.86rem;color:#174d44;border:1px solid #88aaa0;min-height:44px;padding:8px 14px}
+.visitCloud #revokeCloud{color:#853f28;border-color:#cfad9c}
 @media(max-width:700px){
  #switchView,.pairPass{font-size:.82rem;padding:8px 4px;line-height:1.15;gap:6px}
  .passCover .quickTry,.visitLaunch{font-size:.83rem;padding-inline:12px;gap:6px}
@@ -66,5 +74,7 @@
  .visitActions{gap:10px}.visitActions button{font-size:.81rem;padding-inline:12px}
  .visitDialog :is(select,input:not([type=checkbox])){font-size:1rem;padding:8px 5px}
  .visitDialog .visitStatus{padding-inline:16px}
+ .visitCloud{flex-direction:column;align-items:stretch;gap:11px;padding:14px}
+ .visitDialog>.visitCloud{margin:0 18px 20px}
 }
 @media(max-width:420px){.visitFields{grid-template-columns:1fr}.visitActions .under{margin-left:0}.visitLaunch,.passCover .quickTry{font-size:.79rem;padding-inline:10px} .pairPass svg,#switchView svg{display:none}}

@@ -8,3 +8,7 @@ test:
     - npm test
     - node --check tools/evaluate.mjs
     - node --check server.mjs
+    - node --check api/passport.mjs
+    - node --check aws/lambda.mjs
+    - node --check tools/build-passport.mjs
+    - node --check tools/verify-cloud.mjs

@@ -48,7 +48,11 @@ Choose **Take to store** from the shortlist or comparison. A nickname is optiona
 
 **Staff preview** opens locally. A phone scan opens the hosted page online. Studio IDs identify demo frames. An uploaded product with no reference requires a catalogue choice or a manually entered 4–9 digit ID. Staff confirm the product with the shopper and can mark **Brought**, **Tried on** and **Favourite**. Those marks stay on the staff screen. The prototype has no inventory lookup, reservation or checkout integration.
 
-Anyone holding the unsigned link can read the preferences. The viewer checks expiry against its clock and requests a refreshed pass after seven days. Deleting a profile clears local choices without revoking existing copies. Expiry does not delete remembered data. Treat the code as an unverified request and avoid sharing it publicly.
+The standard QR puts the choices in an unsigned fragment. Anyone holding it can read the preferences. The viewer checks expiry against its clock and requests a refreshed pass after seven days. Deleting a profile clears local choices without revoking existing copies. Expiry does not delete remembered data.
+
+On the hosted demo a shopper can choose **Create cloud link**. A connected staff device uses a random read token to retrieve only the ordered frame IDs and three preferences. The [AWS service](aws/README.md) enforces seven days and supports early revocation from the original tab until reload. Revoke before leaving that tab. A previous read cannot be undone. The standard QR and local staff preview remain independent. Treat either code as an unverified request and avoid sharing it publicly.
+
+**Share counts & timing only** is a separate opt-in on the hosted ten-frame view. The server receives three frame counts and elapsed batch time. CloudWatch also records aggregate Passport requests. Use these counters for service health. Selection bias, retries and incomplete batches prevent inference about conversion or official pass rates. The original evaluation log and blinded votes remain local.
 
 ## Evaluation and decision
 

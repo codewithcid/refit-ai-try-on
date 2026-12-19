@@ -1,5 +1,9 @@
 # Optional development tools
 
+## Store sharing and monitoring
+
+Run `npm ci --prefix tools` from the project root with Node 22 and Chrome installed. Run `node tools/verify-cloud.mjs` for a local browser rehearsal. It checks consent, decodes the actual QR pixels with jsQR and pngjs, opens an isolated staff view, then verifies revocation. `node tools/build-passport.mjs` uses esbuild to create the ignored deployment template. The [AWS guide](../aws/README.md) explains how to deploy it and how the explicit `--live` rehearsal writes synthetic data to the hosted demo.
+
 ## Browser replay
 
 From the project root, run `npm ci --prefix tools` once with Node 22 or later. This installs the pinned optional development tools. The website and `npm test` need no install.

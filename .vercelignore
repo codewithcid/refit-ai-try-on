@@ -15,3 +15,10 @@ runtime/
 local-results/
 evidence/
 .gitlab-ci.yml
+.env
+.env.*
+event-reference/
+RE-FIT-Practice-Originals/
+refit-evidence*.json
+refit-passport*.json
+metrics.json

@@ -29,6 +29,8 @@ Lenskart reported **38.59 million virtual try-ons** in its Indian mobile apps in
 
 ## P3 · Check a review before expanding
 
+**Live service health** — The [AWS dashboard](aws/README.md#read-the-dashboard) tracks cloud Passport creation, lookup, revocation and backend failures. A separate opt-in in **Your picks** reports attempted, ready and under-20-second slots and elapsed batch time. Repeated scans and demo sessions count. Use this signal to investigate service problems. It cannot measure unique store visits, purchasing intent or lift. The shopper can still present a standard QR when the cloud link service is unavailable.
+
 In **Evaluation**, mark unseen cases, review every slot and choose **Export evidence**. Keep the file private. Run the [offline monitor](tools/monitor.mjs) on that export. Gallery archives and `npm run evaluate` reports have different formats.
 
 ```sh

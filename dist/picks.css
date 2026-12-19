@@ -105,3 +105,8 @@ dialog.pickDetail{max-width:94vw;width:fit-content;min-width:min(90vw,460px);max
  .widthForm select{width:90px}.widthForm input{width:64px}
  .picksLink{padding:14px;gap:10px}.picksLink .outline{width:100%}
 }
+
+.editOptions .metricChoice{display:grid;grid-template-columns:18px auto;align-items:center;column-gap:8px;cursor:pointer;font-size:.82rem;color:#4c514e;line-height:1.4}
+.metricChoice input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;accent-color:#183840}
+.metricChoice span{grid-column:2;font-size:.74rem;color:#625644}
+.metricChoice span:empty{display:none}

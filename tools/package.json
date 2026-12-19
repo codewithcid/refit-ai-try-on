@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "three": "0.180.0",
-    "playwright-core": "1.61.1"
+    "esbuild": "0.28.2",
+    "jsqr": "1.4.0",
+    "playwright-core": "1.61.1",
+    "pngjs": "7.0.0",
+    "three": "0.180.0"
   }
 }

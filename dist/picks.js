@@ -7,6 +7,7 @@ import {fileCase} from './review-input.js'
 import {read} from './try-render.js'
 import {frameWorkers} from './frame-workers.js'
 import {openVisit} from './visit.js'
+import {cloudAvailable, reportBatch} from './passport-cloud.js'
 
 let batchSerial=0
 const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
@@ -45,7 +46,10 @@ export function picks(ctx){
     <button id="useDemo"><img src="assets/studio-model.webp" alt="" width="56" height="56"><span><small>AI portrait</small><strong>Try on a model</strong></span><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
   </section>
   <div class="editOptions"><button class="under" id="library">Open sample ZIP</button><button class="under" id="localSet" hidden>Load event samples</button><button class="under" id="useStudio">Studio collection</button>
-  <button class="under" id="measurements">Sizing options</button><button class="under" id="clearPicks">Clear</button></div>
+  <button class="under" id="measurements">Sizing options</button><button class="under" id="clearPicks">Clear</button>
+  ${cloudAvailable()?`<label class="metricChoice"><input type="checkbox" id="shareMetrics" autocomplete="off">
+    Share counts &amp; timing only
+    <span id="metricStatus" role="status"></span></label>`:''}</div>
   <div id="editNotice" role="status"></div>
   <section id="sheet" aria-label="Frame previews"></section>
   <div class="editFoot"><div><strong id="shortCount">Select two looks</strong><small>Processed on this device · Fit is estimated</small></div>
@@ -54,6 +58,19 @@ export function picks(ctx){
   <button id="comparePicks" class="primary" disabled>Compare pair →</button></div>
  </div>`)
  const notice=msg=>{if(!closed)$('#editNotice').textContent=msg}
+ const optIn=$('#shareMetrics')
+ let reportId=0
+ if(optIn)optIn.onchange=()=>{
+   reportId++
+   $('#metricStatus').textContent=optIn.checked?'Future batches · no images or IDs':''
+ }
+ function report(summary){
+   if(!optIn?.checked||closed)return
+   const id=++reportId
+   const status=note=>{if(!closed&&reportId===id)$('#metricStatus').textContent=note}
+   status('Sending summary…')
+   reportBatch(summary).then(()=>status('Summary sent'),()=>status('Summary unavailable'))
+ }
  const fail=e=>notice(e.message||'Please try a different image.')
  const ready=()=>state.items.filter(t=>t.output)
  function sync(){
@@ -191,6 +208,7 @@ export function picks(ctx){
    try{
      if(indices.length===state.items.length&&matchMedia('(max-width:625px)').matches)$('#editNotice').scrollIntoView({block:'start'})
      const batchId=++batchSerial
+     let completed=0,under20s=0,elapsedMs=0
      pool??=frameWorkers(indices.map(i=>state.items[i]))
      for(const [n,i] of indices.entries()){
        const t=state.items[i],job=pool?.jobs.get(t)
@@ -211,10 +229,13 @@ export function picks(ctx){
        if(!t.output)state.chosen=state.chosen.filter(index=>index!==i)
        t.ms=performance.now()-at
        tile(i)
-       record('Shortlist '+(i+1),t.output?'ready':'frame',at,{...state.review,batchId,batchSize:indices.length,styles:['pick-'+(i+1)],yaw:32,elapsedFromStartMs:performance.now()-started,manual:!!t.width,estimated:!!t.rim?.rectified,preview:!!t.usedPreview})
+       elapsedMs=performance.now()-started
+       if(t.output){completed++;if(elapsedMs<20000)under20s++}
+       record('Shortlist '+(i+1),t.output?'ready':'frame',at,{...state.review,batchId,batchSize:indices.length,styles:['pick-'+(i+1)],yaw:32,elapsedFromStartMs:elapsedMs,manual:!!t.width,estimated:!!t.rim?.rectified,preview:!!t.usedPreview})
        await tick()
        if(closed)return
      }
+     report({attempted:indices.length,ready:completed,under20s,elapsedMs})
      const n=ready().length
      const duration=((performance.now()-started)/1000).toFixed(2)+' s'
      const hint=n===state.items.length?'Tap a portrait to inspect. Use + to shortlist.':

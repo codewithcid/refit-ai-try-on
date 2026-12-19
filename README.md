@@ -14,6 +14,8 @@ npm start
 
 Open [Your picks locally](http://127.0.0.1:4173/#picks). Keep the terminal open. The loopback server serves the bundled models and assets without a package install, build step or API key. The local photo flow and staff preview work offline. A phone scanning a QR needs internet access to open the hosted store page.
 
+**For a live store handoff**, open [Your picks](https://refit-vision-hack.vercel.app/#picks), choose **Try on a model**, shortlist two looks and select **Take to store → Create store QR → Create cloud link**. Scan the new code on a second device. Choose **Revoke link** on the original device and refresh the staff page to verify that access has ended. The [AWS setup and checks](aws/README.md) explain both QR formats and optional CloudWatch metrics.
+
 **Run on new data** — Click **Upload frames**, select 1–10 front views, then **Choose selfie**. Click any result for the original or **Save all** for PNGs. A bad frame can be replaced in place. A rejected portrait prompts a retake. To use known frame widths, name files like `round@132mm.png` and use **Sizing options**. Try a new portrait without glasses first.
 
 ## What to verify
@@ -34,7 +36,14 @@ Run `npm test` for dependency-free regression tests, including local HTTP access
 2. **Compare** — Inspect a tile, check the original and replace any failed product in place. Tap **+** on two looks, then **Compare pair → Flip between looks**. A and B or the arrow keys switch frames, O shows the original. Save a portrait, a ZIP of successful previews or a labelled comparison. Photo inputs stay in the browser.
 3. **Take to store** — From a shortlist of one or two frames or the comparison, choose a first choice and optional alternative. Set a visit goal, fit preference and budget. A nickname is optional and local. Select **Create store QR**. Try **Staff preview** or scan with a connected phone. In a simulated fitting, mark **Brought → Tried on → Favourite**. These marks last only on that staff screen.
 
-**What the QR means** — The [store page](dist/store.js) reads ordered frame references, goal, fit, budget and expiry from the link fragment. Anyone with the code can read those choices. The QR excludes nickname, photos and prescription. Studio references such as Sienna and RF-102 identify examples. For unlinked uploads, choose a catalogue example or supply a 4–9 digit product ID with no leading zero. Staff must check entered IDs, availability and fit. An unsigned request cannot prove identity, reserve stock or place an order. See [privacy and storage](#privacy-and-storage).
+**What staff see** — The [store page](dist/store.js) shows one or two ordered frame references, the visit goal, fit preference and budget. Anyone holding a valid code can see those choices. Nicknames, photos and prescriptions stay out of both formats. Sienna and RF-102 are examples. For an unlinked upload, choose a catalogue example or enter a 4–9 digit product ID with no leading zero. Staff verify the product, availability and fit. A pass cannot prove identity, reserve stock or place an order.
+
+| How to share | Where the choices live | How access ends |
+| --- | --- | --- |
+| **Create store QR** on any edition | The standard link contains the choices in its URL fragment. Staff preview reads this local version. | The viewer checks seven-day expiry on its own clock. An unsigned copy can be read or modified by its holder. |
+| **Create cloud link** on the hosted demo | The QR holds an opaque read token. A [same-origin endpoint](api/passport.mjs) looks up the choices in DynamoDB through API Gateway and Lambda. | The server enforces seven days. **Revoke link** in the original tab before reload to stop new lookups. Copies of the standard QR and already opened views remain readable. |
+
+**Monitoring** — On the hosted **Your picks** page, **Share counts & timing only** starts unchecked. Enable it before rendering to send one small summary per completed batch. CloudWatch receives attempted, ready and under-20-second counts plus elapsed milliseconds. The service also counts cloud link operations and backend failures. [View the metric definitions and limitations](aws/README.md#read-the-dashboard). Inference always runs on the shopper's device, including when AWS is unavailable.
 
 ## Inspect the evidence
 
@@ -191,7 +200,7 @@ node verify-portrait.mjs https://refit-vision-hack.vercel.app/
 
 The [browser check](tools/verify-demo.mjs) uses Playwright Core with local Chrome or `CHROME_PATH`. It injects a simulated camera using the public-domain NASA astronaut fixture, exercises MediaPipe and WebGL, covers and restores the face, changes styles in one stream, checks mirror behaviour, saves a linked candidate, tests permission failures and checks narrow layouts. It uses an isolated browser profile. See [development tools](tools/README.md) for additional checks and asset generation.
 
-Production deployment is managed separately. The Vercel production URL is accessible to anyone with the link. [vercel.json](vercel.json) runs the Node tests before serving `dist/`. The source models, optional scripts and test images stay outside the public build. Run the production browser check after deployment. Camera permission is limited to the site's own origin and microphone access is disabled.
+The Vercel production URL is accessible to anyone with the link. [vercel.json](vercel.json) runs the Node tests before serving `dist/` and the server-side Passport proxy. Source artwork, private practice inputs and test fixtures stay outside the public assets. Camera permission is limited to the site's own origin and microphone access is disabled. See [deployment and end-to-end verification](aws/README.md) for the optional AWS path.
 
 ## Catalogue integration
 
@@ -233,6 +242,8 @@ Camera frames, landmarks and uploaded images are processed in the tab. The app h
 | `refit.runs.v1` | Up to 12 summaries in session storage, clearable from Checks |
 
 Open **Passport → Show store pass → Edit profile → Delete profile** to clear the profile. After seven days the viewer asks for a fresh code. **Refresh store pass** lets the shopper reconfirm saved choices. Expiry does not erase remembered data. Deleting a profile cannot revoke shared copies. The nickname can appear on the shopper's screen, so avoid sharing screenshots that show it.
+
+Cloud sharing is separate from **Remember**. Only the original page retains the revocation token in memory. Revoke before closing or reloading. If that page is lost, the server will still enforce expiry. A cloud link needs a connection and the event sandbox to remain available. Use a standard QR or local preview for a disconnected demonstration.
 
 Passport exports saved sessions and favourites to a local JSON file. Linked readings remain inside their saved comparisons even after deleting a separate report. Clear those entries individually or clear site data after a shared demo. Localhost and Vercel have separate storage. Exported files can contain sensitive derived data and should be handled accordingly.
 
