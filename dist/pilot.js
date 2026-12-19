@@ -1,9 +1,26 @@
 // Tab-only, bounded, no images, file names or face coordinates.
 export const attempts=[]
-export const price={perGB:0,perTask:0,known:false}
+let serial=0
+// Opaque tab-local IDs keep ten frames on one portrait from being counted
+// as ten different judge inputs. Never derive identifiers from user pixels.
+export const newCase=(sample=false)=>({portraitId:++serial,sample})
+export const eligible=rows=>rows.filter(r=>r.judge&&!r.sample)
+export const uniqueCases=rows=>new Set(eligible(rows).map(r=>r.portraitId??r)).size
+export const duration=row=>row.elapsedFromStartMs??row.ms
+export const price={perGB:0,perTask:0,perHour:0,known:false}
 export const mb=()=>performance.getEntriesByType('resource').reduce((a,r)=>a+(r.transferSize||0),performance.getEntriesByType('navigation')[0]?.transferSize||0)/1e6
-// Round arithmetic noise at the exact 20-paise boundary before applying the strict cap.
-export const cost=(dataMB,rate=price)=>rate.known?Number((rate.perTask+dataMB*rate.perGB/1000).toFixed(10)):null
+// Legacy two-rate callers have no machine charge. The review form requires
+// an explicit hourly rate, including zero, before setting known.
+export function breakdown(dataMB,rate=price,ms){
+ const {known,perGB,perTask,perHour=0}=rate
+ if(ms===undefined&&perHour===0)ms=0
+ if(!known||![perGB,perTask,perHour,dataMB,ms].every(v=>Number.isFinite(v)&&v>=0))return null
+ const network=dataMB*perGB/1000,machine=ms*perHour/3600000
+ // Remove arithmetic noise at the strict 20-paise boundary.
+ const total=Number((network+machine+perTask).toFixed(10))
+ return {network,machine,fixed:perTask,total}
+}
+export const cost=(dataMB,rate=price,ms)=>breakdown(dataMB,rate,ms)?.total??null
 export function status(ms,fee){
  if(!Number.isFinite(ms)||ms<0||ms>=20000||fee!==null&&(!Number.isFinite(fee)||fee<0||fee>=.2))return 'Over limit'
  if(fee===null)return 'Cost unverified'
@@ -15,6 +32,6 @@ export function record(source,code,started,extra={}){
  return row
 }
 export function receipt(row){
- const fee=cost(row.mb)
- return (row.ms/1000).toFixed(2)+' s · 0p API · '+(fee===null?'Delivery unpriced':(fee*100).toFixed(2)+'p estimated')+' · '+status(row.ms,fee)
+ const ms=duration(row),fee=cost(row.mb,price,ms)
+ return (ms/1000).toFixed(2)+' s · 0p API · '+(fee===null?'Rates pending':(fee*100).toFixed(2)+'p estimated')+' · '+status(ms,fee)
 }

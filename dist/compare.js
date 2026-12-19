@@ -1,34 +1,13 @@
 import {show,icon,esc,modal} from './ui.js'
-import {poseDecision,rules} from './compare-engine.js'
-import {analyseFrame,isolateFrame} from './frame-matte.js'
-import {canvas,defaults,focus,illumination,render} from './optics.js'
-import {record,receipt} from './pilot.js'
+import {rules} from './compare-engine.js'
+import {read,extract,measurePortrait,withHinges} from './try-render.js'
+import {canvas,defaults,render} from './optics.js'
+import {record,receipt,newCase} from './pilot.js'
 import {startRun} from './trace.js'
 import {loadStyle,styles} from './wardrobe.js'
 import {mountFrame,disposeFrame} from './viewer.js'
 import {openMirror} from './mirror.js'
-import {createTracker,warmTracker} from './tracker.js'
-let task
-const prepare=()=>task??=createTracker('IMAGE').catch(e=>{task=null;throw e})
-async function read(file){
- if(!file||!['image/png','image/webp','image/jpeg'].includes(file.type)||file.size>12*1024**2)
-   throw Error('Use a JPEG, WebP or PNG under 12 MB.')
- let image
- try{image=await createImageBitmap(file)}catch{throw Error('Could not decode that image. Try another JPEG, WebP or PNG.')}
- const k=Math.min(1,1600/Math.max(image.width,image.height)),c=canvas(Math.round(image.width*k),Math.round(image.height*k))
- c.getContext('2d').drawImage(image,0,0,c.width,c.height);image.close()
- return c
-}
-function extract(image,mode='auto'){
- const g=image.getContext('2d',{willReadFrequently:true}),pixels=g.getImageData(0,0,image.width,image.height)
- image.analysis??=analyseFrame(pixels)
- const b=isolateFrame(pixels,image.analysis,mode),out=canvas(b.width,b.height)
- out.getContext('2d').putImageData(pixels,-b.left,-b.top)
- out.bridge=b.bridge
- out.tinted=b.tinted
- out.rimDepth=image.analysis.lenses[0].typical
- return out
-}
+import {warmTracker} from './tracker.js'
 const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
 export function compare(ctx){
  warmTracker().catch(()=>{})
@@ -36,6 +15,9 @@ export function compare(ctx){
  const frameList=ctx.photoFrames
  const frames=[{id:'sienna',name:'Sienna',colour:'Honey tortoiseshell'},...frameList].map(f=>({...f,url:'assets/front/'+f.id+'.webp'}))
  let incoming=ctx.still;ctx.still=null
+ const handoff=ctx.pair;ctx.pair=null
+ let review=handoff?.review
+ const studioCount=frames.length
  const initial=Math.max(0,frames.findIndex(f=>f.id===incoming?.id))
  let selected=[initial,initial===2?0:2],active=1,source,pose,closed=false,ticket=0,original=false,last,manual=false
  const cache=new Map()
@@ -48,7 +30,8 @@ export function compare(ctx){
  ctx.cleanup=()=>{closed=true;ticket++;closeMirror?.();dispose?.();source=pose=null;cache.clear()}
  show(`<div class="portrait"><div class="intro"><div><h1>Compare frames<em>.</em></h1><p>Two styles, one photo. Tap either look to change its frame.</p></div></div>
  <input type="file" id="selfie" accept="image/png,image/webp,image/jpeg" hidden>
- <input type="file" id="product" accept="image/png,image/webp,image/jpeg" hidden>
+ <input type="file" id="product" accept="image/png,image/webp,image/jpeg" multiple hidden>
+ <div class="picksLink"><div><b>One selfie, ten frames</b><span>See your whole shortlist together.</span></div><button class="outline" id="toPicks">${ctx.collection?'Back to my picks':'Try my picks'} →</button></div>
  <div class="photoStart"><img src="assets/duet.webp" alt="Two eyewear looks"><div><div class="micro">Photo try-on</div><h2>Find your pair.</h2>
  <p>Choose a bright, front-facing photo of yourself without glasses. Keep both eyes visible.</p>
  <div class="row"><button class="primary" id="chooseFace">${icon('upload',18)} Choose a photo</button>
@@ -64,7 +47,7 @@ export function compare(ctx){
  <div class="compareSide"><div class="micro" id="editing"></div><h2 id="frameTitle"></h2>
  <div class="lookPicker"></div>
  <button class="outline" id="chooseFrame">${icon('upload',17)} Use a frame image</button>
- <p class="small">Use a front view on a plain, light or transparent background.</p>
+ <p class="small">Select up to 10 front views on a plain light or transparent background.</p>
  <div class="lensOptions" hidden>
  <button class="under cropFrame">Crop frame image</button>
  <label>Lens finish<select id="finish"><option value="auto">Auto</option><option value="clear">Clear</option><option value="tint">Tinted</option><option value="raw">Keep product detail</option></select></label>
@@ -87,8 +70,9 @@ export function compare(ctx){
  function tabs(){
    const item=frames[selected[active]]
    $('.lensOptions').hidden=!item.input
+   $('.lensOptions small').textContent=item.rim?.rectified?'Estimated front · one rim mirrored · estimated sides':'Front from your photo · estimated sides'
    $('#finish').value=item.mode||'auto'
-   $('#finish').options[0].textContent='Auto · '+(item.input?.analysis.tinted?'tinted':'clear')
+   $('#finish').options[0].textContent='Auto · '+((item.input?.analysis?.tinted??item.rim?.tinted)?'tinted':'clear')
    for(const [k,key] of Object.entries(sliders))$(k).value=fit(selected[active])[key]
    $('#editing').textContent='Editing look '+(active?'B':'A')
    $('#frameTitle').textContent=frames[selected[active]].name
@@ -112,7 +96,7 @@ export function compare(ctx){
    if(f.rim)return f.rim
    if(!cache.has(f.id)){
      const image=new Image();image.src=f.url
-     cache.set(f.id,image.decode().then(()=>image).catch(e=>{cache.delete(f.id);throw e}))
+     cache.set(f.id,image.decode().then(()=>withHinges(image)).catch(e=>{cache.delete(f.id);throw e}))
    }
    return cache.get(f.id)
  }
@@ -135,15 +119,16 @@ export function compare(ctx){
      if(closed||token!==ticket)return
      run.step('Render two styles',at,'Two aligned crops displayed')
      run.finish('Awaiting visual review')
-     last=record(kind,'ready',started,{manual,yaw:rules.yaw,styles:selected.map(i=>frames[i].id)})
+     last=record(kind,'ready',started,{...review,manual,yaw:rules.yaw,styles:selected.map(i=>frames[i].id)})
      say(receipt(last))
    }catch{
      if(closed||token!==ticket)return
      run.step('Render',at,'Frame unavailable','blocked');run.finish('Retry')
-     record(kind,'render',started);say('A frame could not load. Try another or reload.')
+     record(kind,'render',started,review);say('A frame could not load. Try another or reload.')
    }
  }
  async function portrait(input,captured=false){
+   review=newCase()
    const token=++ticket,at=performance.now(),run=startRun('Photo · portrait')
    $('.looks').hidden=true;$('.photoStart').hidden=false
    source=pose=null;last=null;manual=false
@@ -158,16 +143,12 @@ export function compare(ctx){
      if(closed||token!==ticket)return
      run.step('Input',at,captured?'Camera still':'Local image decoded')
      const t=performance.now();code='model'
-     const model=await prepare()
+     const result=await measurePortrait(image)
      if(closed||token!==ticket)return
-     const result=poseDecision(model.detect(image),image.width,image.height)
      code=result.code
      if(!result.pose)throw Error(result.message)
      run.step('Face Landmarker',t,'One visible face within '+rules.yaw+'°')
      source=image;pose=result.pose
-     pose.focal=Math.max(source.width,source.height)*1.12
-     pose.light=illumination(source,pose)
-     pose.focus=focus(source,pose,canvas(1,1))
      await paint(selected,captured?'Camera still':'Photo upload',at,run)
    }catch(e){
      if(closed||token!==ticket)return
@@ -177,14 +158,24 @@ export function compare(ctx){
        $('.frameFirstPreview').hidden=false
      }
      run.step('Portrait check',at,code,'blocked');run.finish('Retake','pose')
-     record(captured?'Camera still':'Photo upload',code,at);say(message)
+     record(captured?'Camera still':'Photo upload',code,at,review);say(message)
    }
  }
  $('#chooseFace').onclick=$('#changeFace').onclick=()=>$('#selfie').click()
+ $('#toPicks').onclick=()=>{
+   if(source&&pose&&(!ctx.collection||ctx.collection.source!==source))ctx.collection={source,pose,review}
+   location.hash='picks'
+ }
  $('#selfie').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)portrait(f)}
  $('#frameFirst').onclick=$('#chooseFrame').onclick=()=>$('#product').click()
  $('#product').onchange=async e=>{
-   const file=e.target.files[0];e.target.value='';if(!file)return
+   const files=[...e.target.files],file=files[0];e.target.value='';if(!file)return
+   if(files.length>10)return say('Choose up to ten products at once.')
+   if(files.length>1){
+     ctx.collection={source,pose,files,review}
+     location.hash='picks'
+     return
+   }
    await product(file)
  }
  function cropFrame(photo){
@@ -233,7 +224,7 @@ export function compare(ctx){
      if(closed||token!==ticket)return
      const rim=extract(image)
      run.step('Isolate product front',at,rim.tinted?'Tint retained':'Clear lenses')
-     const idx=selected[1-target]===15?16:15
+     const idx=selected[1-target]===studioCount?studioCount+1:studioCount
      adjustments.delete(idx)
      frames[idx]={name:'Upload '+(idx-14),id:'upload-'+idx,rim,input:image,photo,mode:'auto',url:rim.toDataURL('image/png')}
      picker()
@@ -241,6 +232,7 @@ export function compare(ctx){
      if(!pose){
        selected=next
        $('.frameFirstPreview img').src=frames[idx].url
+       $('.frameFirstPreview small').textContent=rim.rectified?'Estimated front · one rim mirrored · estimated sides':'Front from your photo · estimated sides'
        $('.frameFirstPreview').hidden=false
        $('#frameFirst').textContent='Change frame'
        say('Frame ready. Choose a portrait or open the live camera.')
@@ -252,7 +244,7 @@ export function compare(ctx){
    }catch(e){
      if(closed||token!==ticket)return
      run.step('Frame check',at,'Product image rejected','blocked');run.finish('Retake')
-     record('Frame upload','frame',at);say(e.message)
+     record('Frame upload','frame',at,review);say(e.message)
      if(photo){
        $('#retryCrop').hidden=false
        $('#retryCrop').onclick=()=>cropFrame(photo)
@@ -284,10 +276,10 @@ export function compare(ctx){
  $('#liveFirst').onclick=$('#liveUpload').onclick=async e=>{
    const button=e.currentTarget,index=selected[active]
    if(button.disabled||!frames[index].input)return
-   const uploads=frames.slice(15).map((f,n)=>({
-     name:f.name,key:f.id,colour:'Photo front · estimated sides',front:f.rim,url:f.url,fit:{...fit(n+15)}
+   const uploads=frames.slice(studioCount).map((f,n)=>({
+     name:f.name,key:f.id,colour:'Photo front · estimated sides',front:f.rim,url:f.url,fit:{...fit(n+studioCount)}
    }))
-   const items=[...styles(ctx),...uploads],start=items.length-uploads.length+index-15
+   const items=[...styles(ctx),...uploads],start=items.length-uploads.length+index-studioCount
    const panel=button.closest('.photoStart,.looks')
    button.disabled=true;panel.inert=true
    const release=()=>{dispose?.();dispose=null;closeMirror=null;button.disabled=false;panel.inert=false}
@@ -344,6 +336,19 @@ export function compare(ctx){
    if(last)last.saved=true
    say('Comparison exported to your device.')
  }
- picker()
- if(incoming){portrait(incoming.image,true);incoming=null}
+ if(handoff){
+   source=handoff.source;pose=handoff.pose
+   for(const item of handoff.items){
+     const idx=frames.length
+     frames.push({...item,id:'upload-'+idx,url:item.rim.toDataURL('image/png')})
+     adjustments.set(idx,{...item.fit})
+   }
+   selected=handoff.indices.map(i=>studioCount+i)
+   active=0
+   picker()
+   paint(selected,'Shortlist')
+ }else{
+   picker()
+   if(incoming){portrait(incoming.image,true);incoming=null}
+ }
 }

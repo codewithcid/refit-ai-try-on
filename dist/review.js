@@ -1,5 +1,5 @@
 import {show,btn} from './ui.js'
-import {attempts,price,cost,status,mb} from './pilot.js'
+import {attempts,price,cost,breakdown,status,mb,eligible,uniqueCases,duration} from './pilot.js'
 import {rules,setLimit} from './compare-engine.js'
 import {evaluateTryOn,decision,business} from './try-cases.js'
 const observations=[]
@@ -11,13 +11,14 @@ const fields=[
 const scenario=Object.fromEntries(fields.map(([key,,v])=>[key,v]))
 const percent=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—'
 const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:3})
+const paise=n=>(n*100).toFixed(2)+'p'
 const input=(key,name,val,max)=>`<label>${name}<input type="number" min="0" max="${max}" step="any" value="${val}" id="${key}" required></label>`
 export function pilot(){
  const $=id=>document.getElementById(id)
  let tests=evaluateTryOn()
- show(`<div class="pilot"><div class="intro"><div><h1>Try-on evaluation<em>.</em></h1><p>Can a shopper compare two frames on one portrait and confidently pick a pair?</p></div></div>
+ show(`<div class="pilot"><div class="intro"><div><h1>Try-on evaluation<em>.</em></h1><p>Can a shopper go from ten suggestions to two favourites and choose with confidence?</p></div></div>
  <div class="launch"><div><div class="labCap">TRACK 03 &nbsp; / &nbsp; PILOT DECISION</div><h2 id="call"></h2><p id="summary"></p></div>
- <div class="row">${btn('Try a photo',null,'compare','outline')}<button id="exportEval" class="primary">Export evidence</button></div></div>
+ <div class="row">${btn('Try ten frames',null,'picks','outline')}<button id="exportEval" class="primary">Export evidence</button></div></div>
  <div class="labGrid">
  <section class="caseBook"><div class="labCap">01 &nbsp; / &nbsp; Real attempts</div><h2>Visual review</h2>
  <p>Review identity, frame shape, bridge alignment and realism. Mark a judge case only for a distinct, unseen input. Count each attempt once. A visual miss requires a retry. Wrong identity or unintended disclosure blocks launch.</p>
@@ -25,15 +26,15 @@ export function pilot(){
  <details><summary>How the decision works</summary><p>Require ≥95% synthetic checks and zero blockers. Require three or more distinct judge cases, all visually accepted and estimated below both limits. Verify costs before a pilot. A retry is a separate attempt. A correct refusal can pass a safety fixture and still leave a shopper without a preview.</p></details>
  </section>
  <section><div class="labCap">02 &nbsp; / &nbsp; Live rule</div><h2>Pose and budget checks</h2>
- <p>Change the permitted head turn for the next portrait. The expected labels stay fixed as the rule changes.</p>
+ <p>Change the head-turn limit for two-frame comparison. Labels stay fixed. Your picks uses a separate 32° limit for moderate turns.</p>
  <label>Maximum turn <output id="degrees">${rules.yaw}°</output><input id="yaw" type="range" min="10" max="30" value="${rules.yaw}"></label>
  <div class="row"><button class="primary" id="rerun">Apply &amp; rerun</button><button class="under" id="defaults">Restore 20°</button></div>
  <div id="tryTests"></div></section>
  <section><div class="labCap">03 &nbsp; / &nbsp; Strict limits</div><h2>Under 20p and 20s</h2>
- <p>Inference runs on the device. The app pays 0p per model call. Enter the applicable delivery and other rates for a cost scenario.</p>
- <div class="financial">${input('rate','Network (₹/GB)',price.known?price.perGB:'',100000)}${input('fixed','Other (₹/try-on)',price.known?price.perTask:'',100000)}</div>
- <p id="network"></p>
- <p class="small">A conservative allocation of this page’s cumulative browser-reported transfer to each attempt. Caches and unreported transfers affect the estimate. Time runs from file selection or live camera request to first display. Style swaps are separate.</p></section>
+ <p>On-device inference costs 0p in API fees. Enter all three rates to estimate each attempt. Use zero only when a charge does not apply.</p>
+ <div class="financial">${input('rate','Network (₹/GB)',price.known?price.perGB:'',100000)}${input('machine','Machine (₹/hour)',price.known?price.perHour:'',100000)}${input('fixed','Other (₹/try-on)',price.known?price.perTask:'',100000)}</div>
+ <p id="network" role="status"></p>
+ <p class="small">This conservative estimate charges each preview for cumulative browser-reported transfer and the full elapsed machine time. Shortlist time includes the wait from batch start and any new portrait check. Shared costs can count more than once. Cache and unreported transfers affect the estimate. ZIP import and file exports are separate. Demo portraits are excluded from judge counts. Multiple looks on one portrait count as one case. Confirm each new upload is a different input.</p></section>
  <section><div class="labCap">04 &nbsp; / &nbsp; Customer evidence</div><h2>Observe the decision</h2>
  <p>Ask a shopper to choose between two styles in their usual flow, then repeat with one portrait. Alternate the order between participants. Log anonymous counts only with permission.</p>
  <div class="financial">${input('old','Usual flow (seconds)','',3600)}${input('fresh','With RE:FIT (seconds)','',3600)}</div>
@@ -47,15 +48,17 @@ export function pilot(){
  </div><div class="row">${btn('Studio checks',null,'checks','outline')}<button class="under" id="clearEval">Clear session evidence</button></div><p class="small">Up to 60 attempts in memory. Reloading clears this review. Export contains measurements and labels only.</p></div>`)
  function summary(){
    $('call').textContent=decision(tests,attempts,price)
-   const ready=attempts.filter(a=>a.code==='ready'),judges=attempts.filter(a=>a.judge)
-   $('summary').textContent=tests.filter(t=>t.pass).length+'/'+tests.length+' synthetic checks · '+judges.filter(a=>a.verdict==='pass').length+'/'+judges.length+' judge cases accepted'
+   const ready=attempts.filter(a=>a.code==='ready'),judges=eligible(attempts)
+   $('summary').textContent=tests.filter(t=>t.pass).length+'/'+tests.length+' synthetic checks · '+uniqueCases(judges)+' judge cases · '+judges.filter(a=>a.verdict==='pass').length+'/'+judges.length+' marked attempts accepted'
    $('rates').textContent=attempts.length?'Preview produced '+percent(ready.length,attempts.length)+' · Manual adjustment '+percent(ready.filter(r=>r.manual).length,ready.length)+' · Retake or error '+percent(attempts.length-ready.length,attempts.length)+' · Exported comparisons '+attempts.filter(a=>a.saved).length:'Waiting for a real attempt.'
  }
  function real(){
-   $('real').innerHTML=attempts.map((a,i)=>`<div class="reviewRow">
-    <div><b>#${a.n} · ${a.source}</b> &nbsp; ${a.code}<small>${(a.ms/1000).toFixed(2)} s · ${a.mb.toFixed(2)} MB · ${price.known?(100*cost(a.mb)).toFixed(2)+'p · ':''}${status(a.ms,cost(a.mb))}${a.manual?' · adjusted':''}</small></div>
-    <label><input data-judge="${i}" type="checkbox" ${a.judge?'checked':''}> Judge case</label>
-    <select aria-label="Review attempt ${a.n}" data-result="${i}"><option value="">Unreviewed</option>${a.code==='ready'?'<option value="pass">Accept</option>':''}<option value="retry">Retry</option><option value="blocker">Blocker</option></select></div>`).join('')||'<a href="#compare">Try a portrait to start the log →</a>'
+   $('real').innerHTML=attempts.map((a,i)=>{
+    const ms=duration(a),fee=cost(a.mb,price,ms)
+    return `<div class="reviewRow">
+    <div><b>#${a.n} · ${a.source}</b> &nbsp; ${a.code}<small>${a.portraitId?'Portrait '+a.portraitId+' · ':''}${(ms/1000).toFixed(2)} s · ${a.mb.toFixed(2)} MB · ${fee===null?'':paise(fee)+' · '}${status(ms,fee)}${a.manual?' · adjusted':''}${a.estimated?' · estimated rim':''}</small></div>
+    ${a.sample?'<small>Demo portrait</small>':'<label><input data-judge="'+i+'" type="checkbox" '+(a.judge?'checked':'')+'> Judge case</label>'}
+    <select aria-label="Review attempt ${a.n}" data-result="${i}"><option value="">Unreviewed</option>${a.code==='ready'?'<option value="pass">Accept</option>':''}<option value="retry">Retry</option><option value="blocker">Blocker</option></select></div>`}).join('')||'<a href="#compare">Try a portrait to start the log →</a>'
    document.querySelectorAll('[data-judge]').forEach(el=>el.onchange=()=>{attempts[el.dataset.judge].judge=el.checked;summary()})
    document.querySelectorAll('[data-result]').forEach(el=>{
      const row=attempts[el.dataset.result];el.value=row.verdict||''
@@ -72,12 +75,15 @@ export function pilot(){
  $('rerun').onclick=run
  $('defaults').onclick=()=>{$('yaw').value=20;$('yaw').oninput();run()}
  function rate(){
-   price.known=['rate','fixed'].every(k=>$(k).checkValidity())
-   price.perGB=+$('rate').value;price.perTask=+$('fixed').value
-   $('network').textContent=mb().toFixed(2)+' MB reported on this page · '+(price.known?(cost(mb())*100).toFixed(2)+'p estimated':'Cost unverified')
+   price.known=['rate','fixed','machine'].every(k=>$(k).checkValidity())
+   price.perGB=+$('rate').value;price.perTask=+$('fixed').value;price.perHour=+$('machine').value
+   const latest=attempts[0],parts=latest&&breakdown(latest.mb,price,duration(latest))
+   $('network').textContent=parts
+     ? `Attempt #${latest.n} · ${latest.mb.toFixed(2)} MB network ${paise(parts.network)} + ${(duration(latest)/1000).toFixed(2)} s machine ${paise(parts.machine)} + other ${paise(parts.fixed)} = ${paise(parts.total)} estimated · ${status(duration(latest),parts.total)}`
+     : mb().toFixed(2)+' MB reported on this page · '+(price.known&&!latest?'Try a frame to see the breakdown.':'Cost unverified')
    real()
  }
- $('fixed').oninput=$('rate').oninput=rate
+ $('machine').oninput=$('fixed').oninput=$('rate').oninput=rate
  function counts(){
    const total=observations.length
    $('observed').textContent=total?total+' observation'+(total===1?'':'s')+' · '+observations.filter(r=>r.picked).length+' chose a pair · '+(observations.reduce((s,r)=>s+r.old-r.fresh,0)/total).toFixed(1)+' s mean time saved':'No observations yet.'
@@ -94,7 +100,7 @@ export function pilot(){
    $('business').textContent='Value per attempt '+money(r.value)+' · Cost including staff '+money(r.unit)+' · Net contribution '+money(r.net)+' · Break-even lift '+(r.breakEven===null?'undefined':r.breakEven.toFixed(3)+' percentage points')
  }
  fields.forEach(([k])=>$(k).oninput=math)
- $('clearEval').onclick=()=>{if(confirm('Clear all attempts and observations in this tab?')){attempts.length=observations.length=0;real();counts()}}
+ $('clearEval').onclick=()=>{if(confirm('Clear all attempts and observations in this tab?')){attempts.length=observations.length=0;rate();counts()}}
  $('exportEval').onclick=()=>{
    const a=document.createElement('a')
    const data={time:new Date().toISOString(),decision:decision(tests,attempts,price),tests,rules,price,attempts,observations,illustrative:scenario,projection:business(scenario)}

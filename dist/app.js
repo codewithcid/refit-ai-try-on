@@ -9,6 +9,7 @@ import {authorise,requestFor,checkFit} from './verify.js'
 import {startRun} from './trace.js'
 import {checks} from './checks.js'
 import {compare} from './compare.js'
+import {picks} from './picks.js'
 import {pilot} from './review.js'
 const read=key=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 const records=key=>{const list=read(key);return Array.isArray(list)?list.filter(r=>r&&Number.isFinite(r.time)):[]}
@@ -80,13 +81,14 @@ function route(){
  $('dialog').close()
  for(const k of Object.keys(actions))delete actions[k]
  const [page='studio',recordId]=(location.hash.slice(1)||'studio').split('/')
+ if(page!=='picks'&&page!=='compare')ctx.collection=null
  document.body.classList.toggle('landing',page==='studio')
  document.querySelectorAll('nav a').forEach(a=>{
-  if(a.hash==='#'+(page==='study'?'fit':page==='sample'?'lens':page))a.setAttribute('aria-current','page')
+  if(a.hash==='#'+(page==='study'?'fit':page==='sample'?'lens':page==='picks'?'compare':page))a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  })
  activate({fit:()=>location.hash='fit',lens:()=>location.hash='lens',study:()=>location.hash='study',sample:()=>location.hash='sample',passport:()=>location.hash='passport',
-  compare:()=>location.hash='compare',live:()=>{
+  compare:()=>location.hash='compare',picks:()=>location.hash='picks',live:()=>{
     const dock=document.querySelector('.tryDock')
     if(!dock?.disabled)return dock?.click()
     modal('Preparing live try-on','<p>Loading the Sienna model. Try again in a moment or use a photo.</p>'+btn('Try a photo','camera','compare'))
@@ -98,7 +100,7 @@ function route(){
  const saved=page==='passport'&&recordId&&ctx.history.find(r=>r.id===recordId)
  if(saved)(saved.type==='fit'?report:results)(ctx,saved)
  else if(page==='sample'){lens(ctx);actions.sample()}
- else ({fit,lens,study,passport,checks,pilot,compare,studio:home}[page]||home)(ctx)
+ else ({fit,lens,study,passport,checks,pilot,compare,picks,studio:home}[page]||home)(ctx)
  window.dispatchEvent(new Event('refit:route'))
  $('main').focus({preventScroll:true})
 }

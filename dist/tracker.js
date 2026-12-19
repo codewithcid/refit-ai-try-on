@@ -28,4 +28,4 @@ export async function createTracker(runningMode){
    runningMode,numFaces:runningMode==='IMAGE'?2:1,outputFacialTransformationMatrixes:true
  })
 }
-if(typeof location!=='undefined'&&location.hash==='#compare')warmTracker().catch(()=>{})
+if(typeof location!=='undefined'&&['#compare','#picks'].includes(location.hash))warmTracker().catch(()=>{})

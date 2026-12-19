@@ -1,5 +1,5 @@
 import {poseDecision,cutout} from './compare-engine.js'
-import {status,cost} from './pilot.js'
+import {status,cost,eligible,uniqueCases,duration} from './pilot.js'
 function face({x=.5,y=.5,yaw=0,span=.2,count=1}={}){
  const p=[]
  p[33]={x:x-span/2,y,z:0};p[263]={x:x+span/2,y,z:0}
@@ -51,10 +51,11 @@ export function decision(tests,rows,rate){
  const blockers=tests.filter(t=>!t.pass&&t.severity==='Blocker')
  if(blockers.length||rows.some(r=>r.verdict==='blocker'))return 'Hold · blocker'
  if(tests.filter(t=>t.pass).length/tests.length<.95)return 'Hold · below 95%'
- const reviewed=rows.filter(r=>r.judge)
- if(reviewed.some(r=>status(r.ms,cost(r.mb,rate))==='Over limit'))return 'Hold · limit exceeded'
- if(reviewed.length<3)return 'Hold · need 3 judge cases'
- if(!rate.known)return 'Hold · cost unverified'
+ const reviewed=eligible(rows)
+ const checks=reviewed.map(r=>status(duration(r),cost(r.mb,rate,duration(r))))
+ if(checks.includes('Over limit'))return 'Hold · limit exceeded'
+ if(uniqueCases(reviewed)<3)return 'Hold · need 3 judge cases'
+ if(!rate.known||checks.includes('Cost unverified'))return 'Hold · cost unverified'
  if(reviewed.some(r=>r.verdict!=='pass'||r.code!=='ready'))return 'Hold · review failed cases'
  return 'Pilot candidate · confirm actual costs'
 }

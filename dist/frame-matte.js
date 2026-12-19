@@ -1,10 +1,14 @@
+import {rectify} from './rectify.js'
+import {removeBackdrop} from './backdrop.js'
+
 // A photographed pair has three layers: the front, the lenses and often the
 // folded temples. Recover the two rim contours before deciding which pixels
 // to keep. No product IDs, skin colours or trained catalogue templates.
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(n,b))
 const q=(xs,t=.5)=>xs.sort((a,b)=>a-b)[Math.floor((xs.length-1)*t)]??0
 const TAU=Math.PI*2,N=256,R=112
-const reject=()=>{throw Error('Use one straight-on frame on a clean white, plain or transparent background. Crop away text and shadows.')}
+class UnclearFrame extends Error {}
+const reject=()=>{throw new UnclearFrame('Use one straight-on frame on a clean white, plain or transparent background. Crop away text and shadows.')}
 
 function background(data,w,h){
  const samples=[[],[],[],[]]
@@ -165,7 +169,7 @@ function lensColour(image,b,lenses){
  }))
  return {tinted,colours}
 }
-export function analyseFrame(image){
+function analyseFront(image){
  const b=matte(image)
  const {width:w,height:h}=image
  const sample=(x,y)=>x<0||y<0||x>=w-.5||y>=h-.5?0:b.strength[Math.round(y)*w+Math.round(x)]
@@ -180,6 +184,23 @@ export function analyseFrame(image){
  }
  const trim=Math.max(0,Math.min(x0,b.width-1-x1,b.width*.075)-2)
  return {b,lenses,trim,...colour}
+}
+export function analyseFrame(image){
+ try{return analyseFront(image)}catch(error){
+   if(!(error instanceof UnclearFrame))throw error
+   const corrected=rectify(image)
+   if(corrected){
+     try{
+       const front=analyseFront(corrected)
+       if(!front.tinted&&front.lenses.every(l=>l.hits>=.7))return {...front,rectified:corrected.data}
+     }catch(e){if(!(e instanceof UnclearFrame))throw e}
+   }
+   const isolated=removeBackdrop(image)
+   if(!isolated)throw error
+   const front=analyseFront(isolated)
+   if(front.tinted||front.lenses.some(l=>l.hits<.85))throw error
+   return {...front,backdropRemoved:isolated.data}
+ }
 }
 // When the tip of an arm extends beyond a hinge, the outside silhouette
 // has a break where it meets the rim. Bridge that short gap using the
@@ -219,6 +240,9 @@ function trimTemples(face,w,{b,trim}){
  }
 }
 export function isolateFrame(image,analysis,mode='auto'){
+ // Mode changes reuse the same unmodified corrected source.
+ const corrected=analysis.rectified||analysis.backdropRemoved
+ if(corrected)image.data.set(corrected)
  const {b,lenses,colours,tinted,trim}=analysis
  const {width:w,data}=image,face=new Uint8ClampedArray(data.length)
  const {width:W,height:H,left,top}=b
@@ -248,7 +272,12 @@ export function isolateFrame(image,analysis,mode='auto'){
        a*=nx<.031?edge:Math.max(edge,clamp((nx-.031)*75)*clamp((ny-.47)*15))
      }
      if(dist<-.025&&d<45)a*=clamp((d-10)/35)
-     if(b.bg&&ny>.56&&lenses[0].peak>80)a*=clamp((d-53)/64)
+     if(b.bg&&ny>.56&&lenses[0].peak>80){
+       // A pale acetate lower rim may be only a few levels darker than
+       // the backdrop. Keep chromatic edges, suppress grey floor shadows.
+       const chroma=Math.max(data[i],data[i+1],data[i+2])-Math.min(data[i],data[i+1],data[i+2])
+       a*=Math.max(clamp((d-53)/64),clamp((chroma-5)/15)*clamp((d-8)/34))
+     }
      if(b.bg&&ny>.78&&lenses[0].peak<=80)a*=clamp((d-5)/20)
    }
    let ga=0,gr=0,gg=0,gb=0

@@ -49,3 +49,9 @@ Create a single ultra-wide landscape premium editorial still life for an eyewear
 ### dist/assets/pass-mobile.png
 
 Recompose the supplied travel still life for a portrait phone website hero in a 4:5 aspect ratio. Preserve the EXACT midnight blue RE:FIT Eyewear Passport design, gold title and glasses globe emblem, ticket and glossy amber tortoise eyeglasses, sunlit warm ivory stone desktop. Place the objects grouped entirely in the BOTTOM HALF and right side of the photograph. The passport should be slightly turned clockwise, at bottom center-right, fully visible, with top of booklet starting 48% of the way down image, its bottom edge just above the bottom of the canvas. Amber glasses partly cropped off the right edge. The entire top 45% of this image must be empty warm ivory desktop with natural subtle light texture, no objects. Premium photorealistic luxury editorial flat lay, slight diagonal window shadows, no additional text or interface.
+
+## Your picks
+
+- The studio model in `dist/assets/studio-model.webp` is a fictional adult generated with ImageGen for the browser demo and encoded as WebP. The brief specified a bare face, visible temples and warm daylight. The ten frame previews are rendered by the app at runtime.
+- `dist/assets/archive.js` bundles fflate 0.8.2. Its MIT licence is included alongside it. See [the development tools](tools/README.md) for rebuild instructions.
+- Uploaded photos, event practice files and local contact sheets are excluded from the public package.

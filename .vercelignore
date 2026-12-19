@@ -6,3 +6,8 @@ tools
 *.md
 *.cmd
 node_modules
+brief/
+source-data/
+AI_Tryon_Synthetic_Data*
+ar-tryon-synthetic-*.zip
+runtime/

@@ -2,7 +2,18 @@
 
 **Solo · Track 03 · AI PM** &nbsp; [Try a portrait](https://refit-vision-hack.vercel.app/#compare) · [Review live results](https://refit-vision-hack.vercel.app/#pilot) · [Product spec, evidence, launch criteria and pitch](TRACK-03.md)
 
-Compare two frames on the same face, from the same angle. Bring a portrait, a product image, or both. Camera frames and photos stay in your browser. Save a full portrait or a labelled comparison as a PNG.
+**[Open Your picks](https://refit-vision-hack.vercel.app/#picks)** to preview up to ten frames on a single portrait. Choose a selfie without glasses, then upload one front view per product or use the studio collection. The app reuses one face analysis, so the pose and lighting stay consistent. Inspect a look, tap **+** on two favourites and use **Compare pair**. Save individual portraits, all successful PNGs in a ZIP, or a labelled comparison. Inputs stay in the browser.
+
+### Quick demo
+
+Choose **Try on a model** for a generated portrait, or **Choose selfie** for your own. The studio portrait runs through the same face detector and frame renderer as uploads. No sign-in or camera permission is required for photos. Take a look at the [practice results, sample design and limitations](TRACK-03.md#practice-results-on-19-december).
+
+### Event workflow
+
+- In **Your picks**, choose **Open sample ZIP** for the thumbnail gallery, then browse portraits and frame IDs. The initial ten are examples. **Clear frames** starts a custom selection. **Next 10 frames** cycles through the gallery. If a product fails, replace it without losing the other results.
+- Enter total outer widths under **Sizing options** or name files like `blue@140mm.jpg`. The five size presets are approximate. On a clear frontal portrait, an optional adult iris estimate can provide a rough reference. A known pupillary distance helps calibrate the scale. Without a measurement, the app estimates placement. Check the fit visually. One lens opening cannot determine total width.
+- For an offline demo, place your authorised gallery ZIP at `source-data/gallery.zip` or run `npm run samples -- "path/to/gallery.zip"`. Then run `npm run practice` and open [Your picks locally](http://127.0.0.1:4173/#picks). The practice server exposes the gallery and optional prepared images only to its own page on loopback. For higher-resolution inputs, see the [preparation instructions](tools/README.md) and choose **Load event samples** with **High detail**. The regular server and Vercel build omit this endpoint. The archive, portraits and benchmark images stay out of public Git.
+- [Collection](dist/collection.js) handles one pair or a set. [Portrait analysis](dist/try-render.js) shares face position, eye distance, lighting, focus and temple landmarks. [Front reconstruction](dist/rectify.js) can estimate the hidden side of a clear angled product by mirroring the near rim. Check those marked estimates for asymmetry. [fflate 0.8.2](dist/assets/fflate-LICENSE.txt) reads the gallery and packages unbranded results.
 
 ![Side-by-side try-on with the NASA astronaut fixture](design/previews/Try-on.png)
 
@@ -14,7 +25,7 @@ Compare two frames on the same face, from the same angle. Bring a portrait, a pr
 
 The [portrait engine](dist/compare-engine.js) checks pose with Face Landmarker. [Frame extraction](dist/frame-matte.js) estimates the backdrop, traces both rim boundaries, suppresses folded arms and estimates tint. [Photo rendering](dist/optics.js) projects a curved front onto the original portrait, matches edge sharpness and lighting, and casts contact and diffuse shadows. [Live reconstruction](dist/upload-model.js) uses the actual extracted front as a Three.js texture with shallow depth, moving highlights and inferred temples. Side geometry, scale and reflections are estimates. Profile shots, rimless frames, very pale edges, hair and glare can need a better input.
 
-Open **Try-on evaluation** in the footer for the separate 21-case suite, editable pose threshold, observed customer timings, human verdicts and scenario model. The 20-second and 20-paise limits are strict. Inference is local. Total cost remains unverified until applicable costs are established. See [Track 03](TRACK-03.md) for the assumptions.
+Open **Try-on evaluation** in the footer for the separate 21-case suite, editable pose threshold, observed customer timings, human verdicts and scenario model. The 20-second and 20-paise limits are strict. Inference is local. Enter an hourly machine rate, network price and other costs in Evaluation to inspect a conservative estimate. Official cost remains unverified. See [Track 03](TRACK-03.md) for the assumptions.
 
 [Open the live demo](https://refit-vision-hack.vercel.app/)  ·  [Run the checks](https://refit-vision-hack.vercel.app/#checks)  ·  [Try a sample lens](https://refit-vision-hack.vercel.app/#sample)  ·  [Open Passport](https://refit-vision-hack.vercel.app/#passport)
 

@@ -18,3 +18,9 @@ event-reference/
 refit-evidence*.json
 refit-passport*.json
 RE-FIT-comparison*.png
+/runtime/
+/Part*.zip
+/RE-FIT-Practice-Originals/
+/brief/
+/CLAUDE.md
+AI_Tryon_Synthetic_Data*

@@ -1,0 +1,102 @@
+.picksLink,.editFoot,.editOptions,.sampleActions,.sampleTabs{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.picksLink{background:#162938;color:white;padding:15px 22px;margin:0 0 24px;justify-content:space-between}
+.picksLink b{font-size:1.05rem;font-weight:550}
+.picksLink span{display:block;font-size:.83rem;color:#dde1e3;margin-top:3px}
+body:not(.landing) .picksLink .outline{background:#fff;color:#162938;border:0;min-height:40px}
+.edit .intro{margin:32px 0 24px}
+.edit .intro p{max-width:48ch;font-size:1rem}
+.edit .micro{color:#865e3f;margin-bottom:10px}
+.editInputs{display:grid;grid-template-columns:1fr 1fr minmax(180px,.66fr);background:#fff;border:1px solid #dedbd4;gap:14px;padding:16px 20px}
+.editInputs>button:not(.primary){justify-content:flex-start;text-align:left;gap:14px;min-width:0}
+.editInputs button:nth-child(2){border-left:1px solid #ddd8d0;padding-left:24px}
+.editInputs button>svg{margin-left:auto;margin-right:12px}
+.editInputs strong,.editInputs small,.editFoot small{display:block;font-weight:500}
+.editInputs strong{font-size:1.02rem}
+.editInputs small{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#79664e;margin:0 0 4px}
+.editInputs>button[hidden]{display:none}
+.editInputs #useDemo{background:#182e38;color:white;padding:6px 8px;gap:12px;transition:background .3s}
+#useDemo small{color:#ecdbbd}
+#useDemo img{object-fit:cover;object-position:center 35%}
+#useDemo:hover{background:#304851}
+#useDemo svg{transition:transform .3s}
+#useDemo:hover svg{transform:translateX(4px)}
+.detailSwitch{display:flex;align-items:center;gap:6px;font-size:.85rem;white-space:nowrap}
+.detailSwitch input{accent-color:#182e38}
+.pickCover{width:56px;height:56px;display:grid;place-items:center;background:#f6f4f0;color:#5f5243;flex:none;overflow:hidden}
+.pickCover canvas{width:100%;height:100%}
+.editOptions{margin:16px 0;gap:22px}
+.edit .under,.sampleActions .under,.sampleTabs button{font-size:.84rem;font-weight:500}
+#clearPicks{margin-left:auto}
+#editNotice{font-size:.9rem;line-height:1.4;color:#4c5356;margin:24px 0 14px;scroll-margin-top:110px}
+.sampleHint{margin-top:10px;font-size:.82rem;color:#635e57}
+.pilot .launch .row{flex-wrap:wrap}
+.pickImage canvas{animation:enter .35s var(--ease)}
+@media(prefers-reduced-motion:reduce){.pickImage canvas{animation:none}}
+#sheet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 12px}
+#sheet article{position:relative;min-width:0}
+.pickImage{width:100%;aspect-ratio:7/8;overflow:hidden;background:#fff;border:1px solid #e9e3da}
+.pickImage img,.pickImage canvas{display:block;width:100%;max-height:none;height:100%;object-fit:contain;transition:transform .45s ease}
+.pickImage img{padding:8%}
+.pickImage:hover>*{transform:scale(1.035)}
+.pickImage.badFrame{color:#8c4739;background:#f5e9df;font-size:.85rem}
+.pickLabel{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;font-size:.88rem;font-weight:550}
+.pickLabel span,.widthForm label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickLabel small{color:#6a635b;font-size:.72rem;flex:none;font-weight:400}
+[data-select]{position:absolute;top:10px;right:10px;border-radius:50%;height:33px;width:33px;background:#ffffffeb;color:#111;font-weight:500;font-size:1.1rem}
+[data-select][aria-pressed=true]{background:#142d3d;color:#fff}
+#sheet article:has([aria-pressed=true]) .pickImage{outline:2px solid #142d3d}
+.editFoot{margin:24px 0 10px;border-top:1px solid #dbd8d3;padding:16px 0}
+.editFoot:has(#comparePicks:enabled){position:sticky;bottom:0;background:#faf9f6ed;backdrop-filter:blur(18px);z-index:2}
+@media(max-width:620px) and (max-height:790px){
+ .sampleLibrary .sampleGrid{max-height:clamp(100px,94dvh - 325px,48dvh)}
+ .sampleLibrary .sampleHint{font-size:.73rem}
+}
+.editFoot>div{margin-right:auto}.editFoot small{margin-top:5px;font-size:.8rem;color:#5e6164}
+dialog.sampleLibrary{width:min(94vw,980px);max-height:94dvh}
+.sampleGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;overflow:auto;max-height:52dvh;overscroll-behavior:contain;margin-bottom:14px}
+.sampleGrid button{display:block;border:2px solid transparent;background:white;font-size:.77rem;font-weight:500;padding:4px 4px 8px;min-width:0}
+.sampleGrid img{display:block;width:100%;aspect-ratio:1;object-fit:contain;margin:0 auto 4px}
+.sampleGrid [aria-pressed=true]{border-color:#142d3d;background:#f4f1ec}
+.sampleTabs{margin:14px 0;min-height:38px}
+.sampleTabs [aria-pressed=true]{border-bottom:2px solid}
+.sampleActions .primary,.sampleTabs input{margin-left:auto}
+.sampleTabs input{max-width:180px;padding:6px}
+dialog.pickDetail{max-width:94vw;width:fit-content;min-width:min(90vw,460px);max-height:94dvh}
+.inspectPortrait canvas{display:block;margin:16px auto;max-width:100%;max-height:63dvh;object-fit:contain}
+.pickDetail .row{flex-wrap:wrap;gap:16px}
+.widthForm label{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.84rem}
+.widthForm label span{flex:1}
+.widthForm select,.widthForm input{border:1px solid #cfcac0;border-radius:3px;font:inherit;padding:7px;background:white;color:#192735}
+.widthForm input{width:82px}
+.irisOption{background:#f6f4f0;padding:10px 12px;margin:10px 0;line-height:1.35;color:#494643}
+.irisOption label{margin:0 0 4px;font-weight:550}
+.irisOption input[type=checkbox]{width:16px;accent-color:#162938}
+.irisOption small{font-size:.79rem}
+.widthForm .primary{margin-top:14px}
+@media(max-width:850px){
+ #sheet{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .editInputs{grid-template-columns:1fr 1fr}.editInputs .primary,#useDemo{grid-column:1/-1}
+ .sampleGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:625px){
+ .edit .intro{display:block;margin:22px 0 16px}.edit .intro .under{margin-top:10px;display:inline-block}
+ .editInputs{padding:12px;gap:10px}.editInputs button:nth-child(2){padding-left:10px}
+ .editInputs button>svg{display:none}.editInputs strong{font-size:.83rem}.editInputs small{font-size:.61rem}
+ #useDemo img{width:36px;height:36px}#useDemo svg{display:block}
+ dialog.sampleLibrary[open]{display:flex;flex-direction:column;overflow:auto}
+ .sampleLibrary .sampleGrid{min-height:85px;flex:1 1 auto}
+ .sampleLibrary .sampleTabs,.sampleLibrary .sampleActions{flex-shrink:0}
+ .sampleLibrary .sampleHint{min-height:2.4em}
+ .sampleLibrary .sampleActions{gap:8px 12px}
+ .sampleLibrary .detailSwitch{font-size:.77rem}
+ .editInputs>button:not(.primary){gap:7px}
+ .pickCover{width:35px;height:40px}.editOptions{gap:13px}#clearPicks{margin-left:0}
+ .edit .under,.sampleActions .under,.sampleTabs button{font-size:.77rem}
+ #sheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .editFoot{gap:8px}.editFoot>div{width:100%;font-size:.87rem}.editFoot small{display:none}
+ .editFoot button{flex:auto;padding:10px;font-size:.8rem}.sampleGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ dialog.sampleLibrary{padding:14px}.sampleActions,.sampleTabs{gap:10px}
+ .sampleActions .primary{padding:9px;font-size:.82rem}.sampleTabs input{margin:0}
+ .widthForm select{width:90px}.widthForm input{width:64px}
+ .picksLink{padding:14px;gap:10px}.picksLink .outline{width:100%}
+}
