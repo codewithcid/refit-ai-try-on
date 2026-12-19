@@ -70,9 +70,27 @@ The [estimate](dist/pilot.js) adds reported MB × ₹/GB ÷ 1,000, elapsed secon
 
 **Example only** — 10 MB at ₹8/GB costs 8p. At ₹360/hour, 200 ms costs 2p. Adding 2p in other charges gives **12p for one image**. Opening this illustration leaves actual rates untouched. The organisers measure cost on a common machine. Official cost is unverified.
 
+### Public upload replay
+
+[Saved browser run](evidence/browser.json) · [Reproduction](tools/README.md#browser-replay). With the sample rates above, the single upload took 609 ms from portrait submission and cost an estimated 15.16p. Ten uploads reached the last preview in 996 ms from portrait submission. From cold navigation, the full set was ready in 1,399 ms and exported in 1,722 ms. The most expensive queued preview was estimated at 19.08p. The full batch estimate was ₹0.371, or 3.71p per usable image. These are two views of the same run and should never be added together.
+
+The 19.08p figure leaves less than one paisa of headroom. At the same rates and 8.90 MB, another 100 ms would put the last preview over budget. Even when all ten succeed, the batch cost exceeds the ₹0.10 delivery assumption in the business scenario below. Replacing that assumption with ₹0.371 gives about ₹15,090 incremental contribution per 10,000 sessions at the assumed lift and margin, before fixed costs. Use the common machine and verified rates for any launch decision.
+
+**Changes tested on desktop Chrome** — Streaming gzip for the WASM runtime reduced reported cold transfer from 15.13 MB to 8.84 MB on the single upload. For three or more uncached product uploads on devices exposing at least four logical processors, [two or three workers](dist/frame-workers.js) isolate frames while the face detector starts. They receive only product pixels. Results appear in order. If a worker fails or times out, the normal path handles unfinished slots.
+
+In a separate local comparison on the same ten public uploads, time to the last preview in three cold contexts was 1,518 / 1,241 / 1,276 ms before parallelisation and 1,104 / 734 / 841 ms afterwards. The median fell 34% and all ten output PNGs matched byte for byte. The slowest parallel run would exceed the illustrative per-slot price. This is a small engineering comparison. The 448-product run below tests the serial single-pair path.
+
 ### Practice results on 19 December
 
-**Full gallery pass** · [Reproduce locally](tools/README.md#track-03) with `node benchmark-picks.mjs --all --detail`. Each of 448 products was paired once. All 321 portraits were used and 127 were repeated. The app produced 446 PNGs under 20 seconds. One product view was too oblique to reconstruct and one portrait exceeded the pose limit. The median successful pair took 200 ms, p95 was 270 ms and the slowest took 598 ms. Shared gallery preparation took 345 ms. No detailed input was missing. No frame used a fallback thumbnail. Among the 446 successes, 50 had estimated yaw below −10°, 344 lay within ±10° and 52 exceeded 10°. This is a front-heavy set. The two smaller groups below overlap this run.
+**Full gallery pass** · [Reproduce locally](tools/README.md#track-03) with `node benchmark-picks.mjs --all --detail`. Each of 448 products was paired once. All 321 portraits were used and 127 were repeated. The app produced 446 PNGs under 20 seconds. One product and one portrait failed. No detailed input was missing and no frame needed a fallback thumbnail. The [latest run](evidence/practice.json) took 220 ms at the median, 288 ms at p95 and 781 ms at the slowest success. Gallery preparation took 474 ms separately. The earlier build used in rehearsal had the same completion count, with a 200 ms median and 270 ms p95. These timings vary with machine load.
+
+| Pose estimate | Darker, ready / attempted | Brighter, ready / attempted |
+| --- | ---: | ---: |
+| Left, below −10° | 17/17 | 33/33 |
+| Front, within ±10° | 18/18 | 326/327 |
+| Right, above 10° | 4/4 | 48/48 |
+
+One portrait could not be classified, so the six cells account for 447 attempts. Four darker right turns are too few to infer reliability in low light. Prioritise that slice for the next blind comparison. Brightness uses a 0.93 threshold on the renderer estimate. A separate six-portrait thumbnail matrix uses a 0.96 split. The two smaller groups below overlap the full gallery.
 
 These are reproducible engineering checks on an AMD Ryzen 7 6800H system in headless Chrome. They measure whether a PNG was produced within the time limit. Each run starts a new browser. The page and gallery load precede the timed loop. The timer includes input preparation for that pair, detection, rendering and PNG encoding. P95 and maximum cover successful attempts only. A rejected product counts against the success rate.
 
@@ -94,6 +112,10 @@ On all 448 products, the detailed path extracted 442 directly, mirrored four ang
 Each live camera session and its captured comparison share one review number. Exact copies of an uploaded portrait reuse that number in the same tab even if the file is renamed. The browser matches file bytes with a temporary SHA-256 digest. No identifiers derived from the file, filenames or images are included in the evidence export. A recrop or re-encoding can create a different file, so a reviewer still confirms that the wearers and cases are distinct. Clearing evidence resets the matching table.
 
 The review log retains up to 60 attempts. If it drops a marked case or a verdict, the evaluation stays on hold and the export records incomplete evidence. Export the remaining entries, clear the log and rerun the assessment.
+
+Marking any frame as a judge input marks its entire batch. A partial batch cannot pass review. Each replacement gets a new batch identifier, preserving the failed attempt. The [batch breakdown](dist/batch-proof.js) charges cumulative page transfer and elapsed time once per batch, plus all fixed attempt fees, then divides by the successful outputs. When none succeeded, cost per ready preview is undefined. This estimate is useful for budgeting. The stricter per-attempt calculation still controls the decision.
+
+For each new incident, record the failed stage, lighting and pose group if available, expected action, severity and owner. Reproduce on a synthetic fixture, add a failing regression test and rerun the matching slice and the full set before re-enabling the affected path. Escalate any identity or privacy blocker immediately. [Monitor a review export locally](tools/monitor.mjs) to catch retake drift and timing, pricing or review gaps.
 
 ### Decisions made during the sprint
 

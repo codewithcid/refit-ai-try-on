@@ -3,6 +3,7 @@ import {poseDecision,rules} from './compare-engine.js'
 import {analyseFrame,isolateFrame} from './frame-matte.js'
 import {canvas,focus,illumination} from './optics.js'
 import {hinge} from './upload-model.js'
+import {checkedImage,checkDimensions} from './pick-input.js'
 let task
 export const prepare=()=>task??=createTracker('IMAGE').catch(e=>{task=null;throw e})
 // Optional adult preview reference, never used for prescriptions.
@@ -17,24 +18,33 @@ export function irisReference(points,w,h,pose){
  const span=pose.irisSpan/pxPerMm,reference=pose.width/pxPerMm
  return span>=48&&span<=79&&reference>=110&&reference<=168?pxPerMm:null
 }
-export async function read(file){
- if(!file||!['image/png','image/webp','image/jpeg'].includes(file.type)||file.size>12*1024**2)
-   throw Error('Use a JPEG, WebP or PNG under 12 MB.')
+export async function read(input,maxEdge=1600){
+ const file=await checkedImage(input)
  let image
  try{image=await createImageBitmap(file)}catch{throw Error('Could not decode that image. Try another JPEG, WebP or PNG.')}
- const k=Math.min(1,1600/Math.max(image.width,image.height)),c=canvas(Math.round(image.width*k),Math.round(image.height*k))
- c.getContext('2d').drawImage(image,0,0,c.width,c.height);image.close()
- return c
+ try{
+   checkDimensions(image.width,image.height)
+   const k=Math.min(1,maxEdge/Math.max(image.width,image.height))
+   const w=Math.round(image.width*k),h=Math.round(image.height*k)
+   if(!w||!h)throw Error('Crop to a single portrait or frame and try again.')
+   const c=canvas(w,h)
+   c.getContext('2d').drawImage(image,0,0,w,h)
+   return c
+ }finally{image.close()}
 }
 export function extract(image,mode='auto'){
  const g=image.getContext('2d',{willReadFrequently:true}),pixels=g.getImageData(0,0,image.width,image.height)
  image.analysis??=analyseFrame(pixels)
- const b=isolateFrame(pixels,image.analysis,mode),out=canvas(b.width,b.height)
+ const b=isolateFrame(pixels,image.analysis,mode)
+ return finishFrame(pixels,b,!!image.analysis.rectified,image.analysis.lenses[0].typical)
+}
+export function finishFrame(pixels,b,rectified,rimDepth){
+ const out=canvas(b.width,b.height)
  out.getContext('2d').putImageData(pixels,-b.left,-b.top)
  out.bridge=b.bridge
  out.tinted=b.tinted
- out.rectified=!!image.analysis.rectified
- out.rimDepth=image.analysis.lenses[0].typical
+ out.rectified=rectified
+ out.rimDepth=rimDepth
  return withHinges(out,false)
 }
 // Studio fronts have a consistent transparent margin. Measure the hinge

@@ -1,0 +1,99 @@
+{
+  "scope": "Local practice throughput. The pairs were available during development. No judgement of fit, appearance, preference or official hidden-set performance.",
+  "date": "2026-12-19",
+  "environment": {
+    "os": "Windows 11",
+    "cpu": "AMD Ryzen 7 6800H",
+    "approximateRamGB": 16,
+    "node": "v22.24.0",
+    "browser": "Headless Chrome 159.0.8154.108",
+    "playwrightCore": "1.61.1"
+  },
+  "command": "node tools/benchmark-picks.mjs --all --detail",
+  "inputs": {
+    "portraits": 321,
+    "products": 448,
+    "repeatPortraitPairs": 127,
+    "selection": "Deterministic strides, each product once. Local detailed images, decoded canvases up to 1600 pixels per side."
+  },
+  "protocol": {
+    "preparation": "Browser launch and page navigation excluded. Gallery retrieval, unpacking, validation and sorting measured separately. Model preloading can overlap startup.",
+    "pair": "Sequential wall time from input selection through local detail fetch, decoding, face detection, product isolation, rendering and PNG encoding. Includes detector initialisation if needed. Excludes saving to disk.",
+    "transport": "Loopback GET and HEAD requests only. Playwright routing disables the HTTP cache.",
+    "timing": "Strictly below 20000 ms before rounding. Successful pairs only for reported latencies, rounded up to whole milliseconds. Upper median and nearest-rank p95.",
+    "cost": "No cost measurement or estimate. Local timing cannot establish the official per-image cost.",
+    "bins": "Yaw rounded to whole degrees. Left below -10, front from -10 through 10, right above 10. Darker means renderer brightness below 0.93. These are observational bins, without controlled relighting. Failed portrait detections have no bin."
+  },
+  "attempted": 448,
+  "rendered": 446,
+  "under20s": 446,
+  "failedAt": {
+    "portrait": 1,
+    "product": 1,
+    "export": 0
+  },
+  "uniquePortraitsWithPose": 320,
+  "pairsMissingDetail": 0,
+  "successfulProductPreviewRetries": 0,
+  "preparationMs": 474,
+  "medianMs": 220,
+  "p95Ms": 288,
+  "maxMs": 781,
+  "unclassified": 1,
+  "byPoseAndLight": [
+    {
+      "yaw": "left",
+      "light": "darker",
+      "attempted": 17,
+      "rendered": 17,
+      "under20s": 17
+    },
+    {
+      "yaw": "left",
+      "light": "brighter",
+      "attempted": 33,
+      "rendered": 33,
+      "under20s": 33
+    },
+    {
+      "yaw": "front",
+      "light": "darker",
+      "attempted": 18,
+      "rendered": 18,
+      "under20s": 18
+    },
+    {
+      "yaw": "front",
+      "light": "brighter",
+      "attempted": 327,
+      "rendered": 326,
+      "under20s": 326
+    },
+    {
+      "yaw": "right",
+      "light": "darker",
+      "attempted": 4,
+      "rendered": 4,
+      "under20s": 4
+    },
+    {
+      "yaw": "right",
+      "light": "brighter",
+      "attempted": 48,
+      "rendered": 48,
+      "under20s": 48
+    }
+  ],
+  "previewMatrix": {
+    "command": "node tools/verify-matrix.mjs",
+    "scope": "Separate thumbnail regression using six selected portraits. The same ten products are used for each portrait. These cases overlap the main run and are excluded from its totals.",
+    "selection": "One portrait per bin. Front means absolute unrounded yaw below 11 degrees. Dimmer means estimated brightness below 0.96.",
+    "timing": "Each batch includes portrait analysis, ten renders and PNG encoding. Gallery preparation, example selection and contact sheet generation are excluded.",
+    "batches": 6,
+    "productsPerBatch": 10,
+    "attempted": 60,
+    "rendered": 60,
+    "minBatchMs": 751,
+    "maxBatchMs": 1320
+  }
+}

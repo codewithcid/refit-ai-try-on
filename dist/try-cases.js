@@ -50,9 +50,11 @@ export function evaluateTryOn(){
 export function decision(tests,rows,rate){
  const blockers=tests.filter(t=>!t.pass&&t.severity==='Blocker')
  if(blockers.length||rows.some(r=>r.verdict==='blocker'))return 'Hold · blocker'
- if(rows.evidenceLost)return 'Hold · incomplete evidence'
+ if(rows.evidenceLost||!tests.length)return 'Hold · incomplete evidence'
  if(tests.filter(t=>t.pass).length/tests.length<.95)return 'Hold · below 95%'
  const reviewed=eligible(rows)
+ if(reviewed.some(r=>r.batchId!=null&&reviewed.filter(other=>other.batchId===r.batchId).length!==r.batchSize))
+   return 'Hold · review the full shortlist'
  const checks=reviewed.map(r=>status(duration(r),cost(r.mb,rate,duration(r))))
  if(checks.includes('Over limit'))return 'Hold · limit exceeded'
  if(uniqueCases(reviewed)<3)return 'Hold · need 3 judge cases'

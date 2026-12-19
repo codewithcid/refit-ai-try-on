@@ -1,0 +1,10 @@
+# No practice inputs, secrets, browser installation or package download required.
+test:
+  image: node:22-bookworm-slim
+  stage: test
+  timeout: 5m
+  script:
+    - node --version
+    - npm test
+    - node --check tools/evaluate.mjs
+    - node --check server.mjs

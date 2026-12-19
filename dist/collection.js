@@ -1,3 +1,5 @@
+import {imageFile,jpegSize} from './pick-input.js'
+export {checkedImage} from './pick-input.js'
 import {read,extract,measurePortrait,withHinges} from './try-render.js'
 import {render,defaults} from './optics.js'
 
@@ -16,72 +18,31 @@ export function productName(filename){
  const label=stem.replace(/@\d{2,3}(?:\.\d+)?mm$/i,'').trim()
  return {name:label.slice(0,45)||'Frame',width:width>=95&&width<=185?width:null}
 }
-// Some mobile file pickers omit the MIME type. Keep the browser decoder as
-// the final check, but avoid handing it oversized files or giant bitmaps.
-const imageTypes={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}
-function imageFile(file){
- if(file?.type===''&&file.name){
-   const type=imageTypes[file.name.split('.').pop().toLowerCase()]
-   if(type)file=new File([file],file.name,{type})
- }
- if(!file||file.size===0||file.size>12*1024**2||
-    (file.type!==undefined&&!Object.values(imageTypes).includes(file.type)))
-   throw Error('Use a JPEG, WebP or PNG under 12 MB.')
- return file
-}
-function jpegSize(bytes){
- if(bytes[0]!==255||bytes[1]!==216)return
- for(let i=2;i+8<bytes.length&&bytes[i]===255;){
-   while(bytes[i]===255)i++
-   const marker=bytes[i++],size=bytes[i]*256+bytes[i+1]
-   if(size<2||i+size>bytes.length||marker===218)return
-   if(marker>=192&&marker<=195&&size>=8)
-     return [bytes[i+5]*256+bytes[i+6],bytes[i+3]*256+bytes[i+4]]
-   i+=size
- }
-}
-function dimensions(bytes,type){
- if(type==='image/jpeg')return jpegSize(bytes)
- if(bytes.length<30)return
- const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
- if(type==='image/png'&&v.getUint32(0)===0x89504e47&&v.getUint32(12)===0x49484452)
-   return [v.getUint32(16),v.getUint32(20)]
- if(type!=='image/webp'||v.getUint32(0)!==0x52494646||v.getUint32(8)!==0x57454250)return
- const chunk=String.fromCharCode(...bytes.subarray(12,16))
- if(chunk==='VP8 ')return [v.getUint16(26,true)&16383,v.getUint16(28,true)&16383]
- if(chunk==='VP8L')return [(v.getUint32(21,true)&16383)+1,((v.getUint32(21,true)>>>14)&16383)+1]
- if(chunk==='VP8X')return [v.getUint32(23,true)>>>8,v.getUint32(26,true)>>>8].map(n=>n+1)
-}
-export async function checkedImage(input){
- const file=imageFile(input)
- const header=file.type==='image/jpeg'?file:file.slice(0,30)
- const [w,h]=dimensions(new Uint8Array(await header.arrayBuffer()),file.type)||[]
- if(!w||!h)throw Error('Could not decode that image. Try another JPEG, WebP or PNG.')
- if(w*h>50e6||Math.max(w,h)>16384)
-   throw Error('Choose a smaller photo, up to 50 megapixels and 16384 pixels per side.')
- return file
-}
-async function readImage(input){return read(await checkedImage(input))}
-export function products(files){
+export function products(files,{keepInvalid=false}={}){
  if(!files.length||files.length>10)throw Error('Choose one to ten frame images.')
  const seen=new Set()
  return files.map(input=>{
-   const file=imageFile(input)
-   const meta=productName(file.name)
+   const meta=productName(input?.name||'Frame')
    const key=meta.name.toLowerCase()
    if(seen.has(key))throw Error('Choose one front view per product, each with a distinct name.')
    seen.add(key)
-   return {...meta,file}
+   try{return {...meta,file:imageFile(input)}}
+   catch(e){
+     // Keep the failed slot for review and replacement, never the bad bytes.
+     if(!keepInvalid)throw e
+     return {...meta,inputError:e.message}
+   }
  })
 }
 export async function analyseSelfie(file){
- const source=await readImage(file)
+ const source=await read(file)
  // Picks uses the additional temple projection for moderate head turns.
  const result=await measurePortrait(source,32,true)
  if(!result.pose)throw Error(result.message)
  return {source,pose:result.pose}
 }
 export async function renderPair(source,pose,entry,pd){
+ if(entry.inputError)throw Error(entry.inputError)
  let rim=entry.rim,usedPreview=false
  if(!rim){
    let file=entry.file
@@ -91,12 +52,12 @@ export async function renderPair(source,pose,entry,pd){
      file=await r.blob()
    }
    try{
-     const frame=await readImage(file)
+     const frame=await read(file)
      rim=entry.file?extract(frame):withHinges(Object.assign(frame,{bridge:.305,rimDepth:.09}))
    }catch(err){
      // Retry only the matching gallery preview, never a different PID.
      if(!entry.preview||entry.preview===file)throw err
-     rim=extract(await readImage(entry.preview))
+     rim=extract(await read(entry.preview))
      usedPreview=true
    }
  }

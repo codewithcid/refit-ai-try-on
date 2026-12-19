@@ -1,6 +1,25 @@
 # Optional development tools
 
-Run these scripts from the tools directory. Use Node 22 or later and run `npm install` here. Browser checks expect local Google Chrome and the website running at http://127.0.0.1:4173/ via `npm start` from the repository root.
+## Browser replay
+
+From the project root, run `npm ci --prefix tools` once with Node 22 or later. This installs the pinned optional development tools. The website and `npm test` need no install.
+
+```sh
+npm run evaluate
+npm run evaluate -- portrait.jpg round@132mm.png dark.webp
+```
+
+The first command uploads a public NASA fixture and studio front images. It runs separate cases for a single product, ten products, five illustrative widths of the same product and nine valid products plus one empty file. The second accepts a portrait and 1–10 named product files. Use distinct names before any width suffix. The runner starts a clean loopback server on an available port and launches installed Chrome, Edge or Playwright Chromium. Set `REFIT_BROWSER` to a Chromium executable to select a different installation.
+
+The runner submits the real file pickers, checks that visible preview counts match the log, downloads **Save all**, verifies each PNG signature and dimensions, and compares the displayed pixels against the original. A missing output, unchanged image or late preview fails the run, with one expected failed slot in the mixed fixture. The five-width test checks increasing pixel span on one input. These checks cannot establish physical sizing, likeness, optical correctness or preference.
+
+Each run writes numbered PNGs and `report.json` to an ignored `local-results/` subdirectory. Keep private outputs local. The saved [public example](../evidence/browser.json) contains no images or filenames. Timings include the queue. Separate navigation-to-controls, navigation-to-previews and navigation-through-export timings include setup. Browser launches and post-export validation are outside those timings.
+
+Default **example** rates are ₹8/GB, ₹360/machine-hour and ₹0.02/attempt. Override all three together with `REFIT_INR_GB`, `REFIT_INR_HOUR` and `REFIT_INR_ATTEMPT`. Each slot reports the conservative elapsed and transfer estimate. The batch average shares those costs across successful images. The script preserves individual over-limit estimates in the report. Its exit status covers functional checks and speed. No sample rate can verify official cost.
+
+## Other browser checks
+
+Run the following scripts from the tools directory with local Google Chrome and the website running at http://127.0.0.1:4173/ via `npm start` from the repository root.
 
 - `node check-book.mjs` checks saving, reopening and filtering Passport entries with a simulated camera. Additional browser checks include `mirror-test.mjs`, `live.mjs`, `loop.mjs`, `switch.mjs`, `book-preview.mjs`, `check-sienna.mjs` and `smoke.mjs`. They use a temporary browser profile. PNG outputs in this directory are ignored by Git.
 - The simulated AR stream uses the [scikit-image astronaut sample](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut), a public-domain photograph from NASA, under `fixtures/`. No personal camera footage is included.

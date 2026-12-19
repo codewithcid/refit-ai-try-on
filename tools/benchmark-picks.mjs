@@ -10,7 +10,12 @@ assert.ok(!(offset&&all),'Use --all or --holdout separately.')
 assert.ok(origin.protocol==='http:'&&['localhost','127.0.0.1'].includes(origin.hostname)&&origin.href===origin.origin+'/')
 const b=await chromium.launch({channel:'chrome'})
 try{
- const p=await b.newPage()
+ const p=await b.newPage({serviceWorkers:'block'})
+ await p.route('**/*',route=>{
+   const req=route.request()
+   if(new URL(req.url()).origin!==origin.origin||!['GET','HEAD'].includes(req.method()))return route.abort()
+   return route.continue()
+ })
  await p.goto(origin.href+'#picks')
  const result=await p.evaluate(async ({start,details,all})=>{
   const {gallery,analyseSelfie,products,renderPair,png}=await import('./collection.js')
@@ -27,7 +32,7 @@ try{
   let missing=0,retried=0
   for(let i=start;i<start+(all?frames.length:40);i++){
     const at=performance.now()
-    let stage='portrait',input,front,result
+    let stage='portrait',input,front,result,bin
     try{
       const portrait=faces[(17+47*i)%faces.length],item=products([frames[(23+53*i)%frames.length]])[0]
       let imageFile=portrait
@@ -38,6 +43,10 @@ try{
       const {source,pose}=await analyseSelfie(imageFile)
       input=source
       found.add(portrait)
+      // Keep downstream failures in the pose and light counts. A rejected
+      // portrait has no reliable pose to classify and is reported separately.
+      const angle=Math.round(pose.yaw*180/Math.PI)
+      bin={yaw:angle<-10?'left':angle>10?'right':'front',light:pose.light.brightness<.93?'darker':'brighter'}
       stage='product'
       const {output,usedPreview,rim}=await renderPair(source,pose,item)
       front=rim;result=output
@@ -45,19 +54,32 @@ try{
       stage='export'
       const image=await png(output)
       if(image.size<100)throw Error('Empty portrait')
-      results.push({code:'rendered',ms:Math.ceil(performance.now()-at),angle:Math.round(pose.yaw*180/Math.PI),brightness:pose.light.brightness})
-    }catch(e){results.push({code:stage,ms:Math.ceil(performance.now()-at)})}
+      results.push({...bin,code:'rendered',ms:performance.now()-at})
+    }catch{results.push({...bin,code:stage,ms:performance.now()-at})}
     finally{for(const c of [input,front,result])if(c)c.width=0}
   }
   const ok=results.filter(r=>r.code==='rendered')
-  const ms=ok.map(r=>r.ms).sort((a,b)=>a-b)
+  const ms=ok.map(r=>Math.ceil(r.ms)).sort((a,b)=>a-b)
+  const byPoseAndLight=[]
+  for(const yaw of ['left','front','right'])for(const light of ['darker','brighter']){
+    const group=results.filter(r=>r.yaw===yaw&&r.light===light)
+    const rendered=group.filter(r=>r.code==='rendered')
+    byPoseAndLight.push({yaw,light,attempted:group.length,rendered:rendered.length,under20s:rendered.filter(r=>r.ms<20000).length})
+  }
   return {details,missing,retried,preparationMs,attempted:results.length,rendered:ok.length,under20s:ok.filter(x=>x.ms<20000).length,
    failedAt:results.filter(r=>r.code!=='rendered').map(r=>r.code),
    uniqueFacesLocated:found.size,medianMs:ms[Math.floor(ms.length/2)],p95Ms:ms[Math.ceil(ms.length*.95)-1],maxMs:ms.at(-1),
-   left:ok.filter(x=>x.angle<-10).length,front:ok.filter(x=>Math.abs(x.angle)<=10).length,right:ok.filter(x=>x.angle>10).length,
-   darker:ok.filter(x=>x.brightness<.93).length,brighter:ok.filter(x=>x.brightness>=.93).length}
+   left:ok.filter(x=>x.yaw==='left').length,front:ok.filter(x=>x.yaw==='front').length,right:ok.filter(x=>x.yaw==='right').length,
+   darker:ok.filter(x=>x.light==='darker').length,brighter:ok.filter(x=>x.light==='brighter').length,
+   unclassified:results.filter(x=>!x.yaw).length,byPoseAndLight}
  },{start:offset,details:args.includes('--detail'),all})
+ const sum=key=>result.byPoseAndLight.reduce((n,g)=>n+g[key],0)
+ assert.equal(sum('attempted')+result.unclassified,result.attempted)
+ assert.equal(sum('rendered'),result.rendered)
+ assert.equal(sum('under20s'),result.under20s)
  console.log(all?'Full practice pass (one pair per product, portraits repeat after 321)':offset?'Second practice split (disjoint faces and products)':'Development practice split')
- console.log('Practice only. Shared gallery load reported separately. Timing includes face and product decode through PNG encoding. No visual grading or cost estimate.')
+ console.log('Practice only. Page startup excluded. Gallery preparation reported separately. Each pair includes any local detail fetch, decoding, detection, rendering and PNG encoding. No visual grading or cost estimate.')
+ console.log('Front is rounded yaw within ±10 degrees. Darker is the renderer brightness estimate below 0.93. Portrait failures are unclassified.')
+ console.log('Headless Chrome '+b.version())
  console.log(JSON.stringify(result))
 }finally{await b.close()}

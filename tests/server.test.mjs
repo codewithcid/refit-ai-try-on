@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { request } from 'node:http'
-import { copyFile,mkdir,mkdtemp,realpath,rm,symlink,unlink,writeFile } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
+import { copyFile,mkdir,mkdtemp,realpath,rm,symlink,unlink,utimes,writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename,dirname,join } from 'node:path'
 
@@ -38,8 +39,8 @@ async function fixture(t,practice=true){
   const [line]=await once(child.stdout,'data',{signal:AbortSignal.timeout(10000)})
   const port=Number(String(line).match(/http:\/\/127\.0\.0\.1:(\d+)/)?.[1])
   assert.ok(port>0)
-  const get=(path,method='GET',site='same-origin',host='127.0.0.1:'+port)=>new Promise((resolve,reject)=>{
-    const headers={Host:host}
+  const get=(path,method='GET',site='same-origin',host='127.0.0.1:'+port,extra={})=>new Promise((resolve,reject)=>{
+    const headers={Host:host,...extra}
     if(site)headers['Sec-Fetch-Site']=site
     request({host:'127.0.0.1',port,path,method,headers,agent:false},res=>{
       const chunks=[]
@@ -50,6 +51,105 @@ async function fixture(t,practice=true){
   })
   return {root,get,put,port}
 }
+
+test('WASM transfer negotiates gzip, handles opt-out and revalidates both variants',async t=>{
+  const {put,get}=await fixture(t,false)
+  const file='/vision/runtime.wasm',bytes=Buffer.alloc(130000,29)
+  await put('dist'+file,bytes)
+  const load=(coding,method='GET',extra={})=>get(file,method,undefined,undefined,{'Accept-Encoding':coding,...extra})
+  const compressed=await load('gzip, deflate, br')
+  assert.equal(compressed.headers.vary,'Accept-Encoding')
+  assert.equal(compressed.headers['content-encoding'],'gzip')
+  assert.ok(compressed.body.length<bytes.length)
+  assert.deepEqual(gunzipSync(compressed.body),bytes)
+  const head=await load('gzip;q=0.8','HEAD')
+  assert.equal(head.headers['content-encoding'],'gzip')
+  assert.equal(head.body.length,0)
+  assert.deepEqual((await load('gzip;q=0, identity')).body,bytes)
+  assert.equal((await load('gzip','GET',{'If-None-Match':compressed.headers.etag})).status,304)
+})
+
+test('static GET and HEAD agree on byte lengths and asset types',async t=>{
+  const {put,get}=await fixture(t,false)
+  for(const [file,type] of [['app.js','text/javascript'],['vision/runtime.mjs','text/javascript'],
+    ['vision/model.task','application/octet-stream'],['assets/frame.glb','model/gltf-binary'],
+    ['assets/front/RF-101.webp','image/webp'],['vision/wasm/runtime.wasm','application/wasm']]){
+    const bytes=Buffer.alloc(file.endsWith('.wasm')?2**20+13:137,0xf1)
+    await put('dist/'+file,bytes)
+    for(const method of ['GET','HEAD']){
+      const result=await get('/'+file+'?v=2',method)
+      assert.equal(result.status,200)
+      assert.equal(result.headers['content-type'],type)
+      assert.equal(+result.headers['content-length'],bytes.length)
+      assert.equal(result.headers['permissions-policy'],'camera=(self), microphone=()')
+      assert.deepEqual(result.body,method==='HEAD'?Buffer.alloc(0):bytes)
+    }
+  }
+})
+
+test('revalidation follows file changes while private and missing files stay uncached',async t=>{
+  const {get,put,root}=await fixture(t)
+  const check=(path,tag,method='GET')=>get(path,method,undefined,undefined,{'If-None-Match':tag})
+  const first=await get('/'),tag=first.headers.etag
+  assert.equal(first.headers['cache-control'],'no-cache')
+  assert.ok(tag)
+  for(const testTag of [tag,'*','"other", '+tag.replace(/^W\//,'')]){
+    const hit=await check('/index.html',testTag)
+    assert.equal(hit.status,304)
+    assert.equal(hit.headers.etag,tag)
+    assert.equal(hit.headers['cache-control'],'no-cache')
+    assert.equal(hit.body.length,0)
+  }
+  assert.equal((await check('/',tag,'HEAD')).status,304)
+  await put('dist/index.html','Update')
+  await utimes(join(root,'dist/index.html'),1000,1000)
+  const changed=await check('/',tag)
+  assert.equal(changed.status,200)
+  assert.notEqual(changed.headers.etag,tag)
+  assert.equal(changed.body.toString(),'Update')
+  for(const [path,status] of [['/missing.js',404],['/practice.zip',200]]){
+    const result=await check(path,'*')
+    assert.equal(result.status,status)
+    assert.equal(result.headers['cache-control'],'no-store')
+    assert.equal(result.headers.etag,undefined)
+  }
+})
+
+test('static paths reject aliases, hidden entries and unsupported methods',async t=>{
+  const {get,put}=await fixture(t,false)
+  await put('dist/.hidden','hidden')
+  await put('dist/assets/image.png','image')
+  for(const path of ['/.hidden','//index.html','/./index.html','/assets//image.png',
+    '/assets/./image.png','/assets','/assets/','/index.html/','/%69ndex.html','/assets/../index.html']){
+    const result=await get(path)
+    assert.equal(result.status,404,path)
+    assert.equal(result.headers['cache-control'],'no-store')
+  }
+  for(const method of ['POST','PUT','DELETE']){
+    const result=await get('/index.html',method)
+    assert.equal(result.status,405)
+    assert.equal(result.headers.allow,'GET, HEAD')
+    assert.equal(result.headers['cache-control'],'no-store')
+  }
+})
+
+test('a cancelled model load leaves concurrent requests usable',async t=>{
+  const {get,put,port}=await fixture(t,false)
+  const path='/vision/runtime.wasm',bytes=Buffer.alloc(2**21+1,0x42)
+  await put('dist'+path,bytes)
+  await put('dist/empty.css','')
+  const cancel=new Promise((resolve,reject)=>{
+    request({host:'127.0.0.1',port,path,agent:false},res=>{
+      res.once('data',()=>{res.destroy();resolve()})
+      res.on('error',reject)
+    }).on('error',reject).end()
+  })
+  const [,model,empty]=await Promise.all([cancel,get(path),get('/empty.css')])
+  assert.deepEqual(model.body,bytes)
+  assert.equal(empty.status,200)
+  assert.equal(empty.headers['content-length'],'0')
+  assert.equal((await get('/')).body.toString(),'Studio')
+})
 
 const pid='/detail/pid/123456.png',face='/detail/chars/Face_1-A.jpg',ready='/detail/ready'
 const samples=[[pid,'image/png','frame'],[face,'image/jpeg','portrait'],['/practice.zip','application/zip','gallery']]

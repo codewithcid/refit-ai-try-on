@@ -2,7 +2,7 @@
 
 **Solo · Track 03 · AI PM** &nbsp; [Your picks](https://refit-vision-hack.vercel.app/#picks) · [Evaluation](https://refit-vision-hack.vercel.app/#pilot) · [Passport](https://refit-vision-hack.vercel.app/#passport) · [Product spec and evidence](TRACK-03.md)
 
-A shopper starts with ten suggested frames. RE:FIT puts each on the same selfie, lets the shopper compare two favourites and creates an optional seven-day QR for a store fitting. The product question is whether this increases **try-on to add-to-cart**. Customer impact remains unmeasured.
+A shopper has ten suggestions and one question. Which two are worth trying in store? RE:FIT puts the same selfie behind every frame, keeps the original a tap away, and carries the two choices into a fitting with an optional seven-day QR. The primary outcome is **try-on to add-to-cart**. A controlled test with commerce data is still needed.
 
 ## One-command start
 
@@ -14,9 +14,23 @@ npm start
 
 Open [Your picks locally](http://127.0.0.1:4173/#picks). Keep the terminal open. The loopback server serves the bundled models and assets without a package install, build step or API key. The local photo flow and staff preview work offline. A phone scanning a QR needs internet access to open the hosted store page.
 
+**Run on new data** — Click **Upload frames**, select 1–10 front views, then **Choose selfie**. Click any result for the original or **Save all** for PNGs. A bad frame can be replaced in place. A rejected portrait prompts a retake. To use known frame widths, name files like `round@132mm.png` and use **Sizing options**. Try a new portrait without glasses first.
+
+## What to verify
+
+| Decision | Evidence and reproduction |
+| --- | --- |
+| Why this problem matters | [Customer evidence, scale, economics and roadmap](PRODUCT.md). The model tests both profitable and loss-making outcomes. |
+| What the system may do | [Product contract](TRACK-03.md#build-contract) and [actual image pipeline](dist/collection.js). Local inference handles placement. The shopper controls comparison and sharing. Staff verify fit and availability. |
+| Does it work on new inputs? | [Public browser replay](evidence/browser.json) covers one frame, ten uploads, five widths and a corrupt slot. [Rerun it](tools/README.md#browser-replay) with your own files. |
+| Where did it fail? | [Practice results](evidence/practice.json) include all 448 attempts and six angle/light groups. One portrait and one product failed. The other 446 finished under 20 s, with a 288 ms p95 through PNG encoding. |
+| What would stop a pilot? | [Decision and review rules](TRACK-03.md#evaluation-and-decision), [live evidence export](https://refit-vision-hack.vercel.app/#pilot) and [aggregate monitoring](tools/monitor.mjs). Unknown prices, incomplete reviews or blockers hold the pilot. |
+
+Run `npm test` for dependency-free regression tests, including local HTTP access, input limits, pose, pricing, QR and launch decisions. The [GitLab job](.gitlab-ci.yml) runs these checks. The optional browser replay needs its [development dependencies](tools/README.md#browser-replay). No organiser images are bundled.
+
 ## Try the shopper flow
 
-1. **New inputs** — Choose **Upload frames** first. Supply one to ten distinctly named front views on plain light or transparent backgrounds, then **Choose selfie** without glasses. Your picks checks JPEG, PNG or WebP files up to 12 MiB each, 50 megapixels and 16,384 pixels per side. For the built-in example, start with **Try on a model**. The synthetic portrait uses the same detection and rendering path.
+1. **Inputs** — Use distinct names and plain light or transparent backgrounds. JPEG, PNG or WebP files can be up to 12 MiB each, 50 megapixels and 16,384 pixels per side. For the built-in example, start with **Try on a model**. The synthetic portrait uses the same detection and rendering path.
 2. **Compare** — Inspect a tile, check the original and replace any failed product in place. Tap **+** on two looks, then **Compare pair → Flip between looks**. A and B or the arrow keys switch frames, O shows the original. Save a portrait, a ZIP of successful previews or a labelled comparison. Photo inputs stay in the browser.
 3. **Take to store** — From a shortlist of one or two frames or the comparison, choose a first choice and optional alternative. Set a visit goal, fit preference and budget. A nickname is optional and local. Select **Create store QR**. Try **Staff preview** or scan with a connected phone. In a simulated fitting, mark **Brought → Tried on → Favourite**. These marks last only on that staff screen.
 

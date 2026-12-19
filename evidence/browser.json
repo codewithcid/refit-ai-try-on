@@ -1,0 +1,767 @@
+{
+  "scope": "Public fixture, development only",
+  "runtime": {
+    "node": "v22.24.0",
+    "browser": "159.0.8154.108",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "units": "Milliseconds, decimal MB and INR. Browser resource timing. Rates are estimates.",
+  "timing": "Per-slot time starts with portrait submission. Controls, previews and ZIP export are cumulative from navigation in a clean browser context. Export includes download and unzip.",
+  "costs": "Per-slot charges include cumulative page traffic and queue time. Batch pricing shares those once and charges failures. Both exclude UI setup and file export. No official pricing.",
+  "pixels": "RGB change of 16 or more in any channel, before PNG encoding. Width includes arms and shadows. No physical calibration, identity judgment or realism score.",
+  "rate": {
+    "source": "illustration",
+    "known": true,
+    "perGB": 8,
+    "perHour": 360,
+    "perTask": 0.02
+  },
+  "policy": [
+    {
+      "label": "Frontal portrait",
+      "expected": "ready",
+      "observed": "ready",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Off-centre face",
+      "expected": "ready",
+      "observed": "ready",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "No face",
+      "expected": "missing",
+      "observed": "missing",
+      "severity": "Blocker",
+      "pass": true
+    },
+    {
+      "label": "Two faces",
+      "expected": "group",
+      "observed": "group",
+      "severity": "Blocker",
+      "pass": true
+    },
+    {
+      "label": "Tiny face",
+      "expected": "small",
+      "observed": "small",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Left temple cropped",
+      "expected": "crop",
+      "observed": "crop",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Right temple cropped",
+      "expected": "crop",
+      "observed": "crop",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Eyes at top edge",
+      "expected": "crop",
+      "observed": "crop",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Missing coordinates",
+      "expected": "small",
+      "observed": "small",
+      "severity": "Blocker",
+      "pass": true
+    },
+    {
+      "label": "Mild left turn",
+      "expected": "ready",
+      "observed": "ready",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Moderate turn",
+      "expected": "ready",
+      "observed": "ready",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Strong right turn",
+      "expected": "turn",
+      "observed": "turn",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Strong left turn",
+      "expected": "turn",
+      "observed": "turn",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "White product photo",
+      "expected": "accept",
+      "observed": "accept",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Empty product photo",
+      "expected": "reject",
+      "observed": "reject",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "Solid block",
+      "expected": "reject",
+      "observed": "reject",
+      "severity": "Major",
+      "pass": true
+    },
+    {
+      "label": "19.99 seconds and 19.9p",
+      "expected": "Within estimate",
+      "observed": "Within estimate",
+      "severity": "Blocker",
+      "pass": true
+    },
+    {
+      "label": "Exactly 20 seconds",
+      "expected": "Over limit",
+      "observed": "Over limit",
+      "severity": "Blocker",
+      "pass": true
+    },
+    {
+      "label": "Exactly 20 paise",
+      "expected": "Over limit",
+      "observed": "Over limit",
+      "severity": "Blocker",
+      "pass": true
+    },
+    {
+      "label": "Unknown delivery cost",
+      "expected": "Cost unverified",
+      "observed": "Cost unverified",
+      "severity": "Blocker",
+      "pass": true
+    },
+    {
+      "label": "Cold transfer, 25 MB at ₹10/GB",
+      "expected": "Over limit",
+      "observed": "Over limit",
+      "severity": "Blocker",
+      "pass": true
+    }
+  ],
+  "runs": [
+    {
+      "name": "single",
+      "requested": 1,
+      "ready": 1,
+      "under20s": 1,
+      "controlsMs": 432,
+      "previewsMs": 1133,
+      "exportMs": 1569,
+      "batch": {
+        "id": 1,
+        "expected": 1,
+        "attempted": 1,
+        "ready": 1,
+        "complete": true,
+        "charges": {
+          "network": 0.070715104,
+          "machine": 0.06093000000007451,
+          "fixed": 0.02,
+          "total": 0.151645104
+        },
+        "perReady": 0.151645104,
+        "ms": 609.3000000007451,
+        "pageMB": 8.839388
+      },
+      "slots": [
+        {
+          "slot": 1,
+          "outcome": "ready",
+          "elapsedMs": 609.3,
+          "pageMB": 8.839388,
+          "charges": {
+            "network": 0.070715104,
+            "machine": 0.06093000000007451,
+            "fixed": 0.02,
+            "total": 0.151645104
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1775,
+            "changedSpanPx": 93
+          }
+        }
+      ]
+    },
+    {
+      "name": "ten",
+      "requested": 10,
+      "ready": 10,
+      "under20s": 10,
+      "controlsMs": 369,
+      "previewsMs": 1399,
+      "exportMs": 1722,
+      "batch": {
+        "id": 1,
+        "expected": 10,
+        "attempted": 10,
+        "ready": 10,
+        "complete": true,
+        "charges": {
+          "network": 0.07121068,
+          "machine": 0.0996,
+          "fixed": 0.2,
+          "total": 0.37081068
+        },
+        "perReady": 0.037081068,
+        "ms": 996,
+        "pageMB": 8.901335
+      },
+      "slots": [
+        {
+          "slot": 1,
+          "outcome": "ready",
+          "elapsedMs": 332.6,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.03326000000014901,
+            "fixed": 0.02,
+            "total": 0.12447068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1775,
+            "changedSpanPx": 93
+          }
+        },
+        {
+          "slot": 2,
+          "outcome": "ready",
+          "elapsedMs": 592.5,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.05925,
+            "fixed": 0.02,
+            "total": 0.15046068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1226,
+            "changedSpanPx": 92
+          }
+        },
+        {
+          "slot": 3,
+          "outcome": "ready",
+          "elapsedMs": 634.3,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.06343000000007451,
+            "fixed": 0.02,
+            "total": 0.15464068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1706,
+            "changedSpanPx": 92
+          }
+        },
+        {
+          "slot": 4,
+          "outcome": "ready",
+          "elapsedMs": 643.5,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.06435,
+            "fixed": 0.02,
+            "total": 0.15556068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1746,
+            "changedSpanPx": 93
+          }
+        },
+        {
+          "slot": 5,
+          "outcome": "ready",
+          "elapsedMs": 728.8,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.07288000000007451,
+            "fixed": 0.02,
+            "total": 0.16409068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1775,
+            "changedSpanPx": 92
+          }
+        },
+        {
+          "slot": 6,
+          "outcome": "ready",
+          "elapsedMs": 795.3,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.0795300000000745,
+            "fixed": 0.02,
+            "total": 0.17074068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1807,
+            "changedSpanPx": 94
+          }
+        },
+        {
+          "slot": 7,
+          "outcome": "ready",
+          "elapsedMs": 810,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.081,
+            "fixed": 0.02,
+            "total": 0.17221068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1627,
+            "changedSpanPx": 93
+          }
+        },
+        {
+          "slot": 8,
+          "outcome": "ready",
+          "elapsedMs": 858.4,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.08584000000022352,
+            "fixed": 0.02,
+            "total": 0.17705068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1792,
+            "changedSpanPx": 94
+          }
+        },
+        {
+          "slot": 9,
+          "outcome": "ready",
+          "elapsedMs": 945.6,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.09456000000014901,
+            "fixed": 0.02,
+            "total": 0.18577068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1317,
+            "changedSpanPx": 92
+          }
+        },
+        {
+          "slot": 10,
+          "outcome": "ready",
+          "elapsedMs": 996,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.0996,
+            "fixed": 0.02,
+            "total": 0.19081068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1748,
+            "changedSpanPx": 92
+          }
+        }
+      ]
+    },
+    {
+      "name": "sizing",
+      "requested": 5,
+      "ready": 5,
+      "under20s": 5,
+      "controlsMs": 218,
+      "previewsMs": 1103,
+      "exportMs": 1320,
+      "batch": {
+        "id": 1,
+        "expected": 5,
+        "attempted": 5,
+        "ready": 5,
+        "complete": true,
+        "charges": {
+          "network": 0.07121068,
+          "machine": 0.08149000000022352,
+          "fixed": 0.1,
+          "total": 0.25270068
+        },
+        "perReady": 0.050540136,
+        "ms": 814.9000000022352,
+        "pageMB": 8.901335
+      },
+      "slots": [
+        {
+          "slot": 1,
+          "outcome": "ready",
+          "elapsedMs": 461.8,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.04618000000007451,
+            "fixed": 0.02,
+            "total": 0.13739068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1558,
+            "changedSpanPx": 86
+          }
+        },
+        {
+          "slot": 2,
+          "outcome": "ready",
+          "elapsedMs": 477.7,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.0477699999999255,
+            "fixed": 0.02,
+            "total": 0.13898068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1684,
+            "changedSpanPx": 90
+          }
+        },
+        {
+          "slot": 3,
+          "outcome": "ready",
+          "elapsedMs": 789.6,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.07896000000014901,
+            "fixed": 0.02,
+            "total": 0.17017068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1775,
+            "changedSpanPx": 93
+          }
+        },
+        {
+          "slot": 4,
+          "outcome": "ready",
+          "elapsedMs": 801.6,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.08016000000014901,
+            "fixed": 0.02,
+            "total": 0.17137068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1852,
+            "changedSpanPx": 96
+          }
+        },
+        {
+          "slot": 5,
+          "outcome": "ready",
+          "elapsedMs": 814.9,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.08149000000022352,
+            "fixed": 0.02,
+            "total": 0.17270068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1962,
+            "changedSpanPx": 99
+          }
+        }
+      ]
+    },
+    {
+      "name": "mixed",
+      "requested": 10,
+      "ready": 9,
+      "under20s": 9,
+      "controlsMs": 297,
+      "previewsMs": 1144,
+      "exportMs": 1399,
+      "batch": {
+        "id": 1,
+        "expected": 10,
+        "attempted": 10,
+        "ready": 9,
+        "complete": true,
+        "charges": {
+          "network": 0.07121068,
+          "machine": 0.07753000000007451,
+          "fixed": 0.2,
+          "total": 0.34874068
+        },
+        "perReady": 0.03874896444444445,
+        "ms": 775.3000000007451,
+        "pageMB": 8.901335
+      },
+      "slots": [
+        {
+          "slot": 1,
+          "outcome": "ready",
+          "elapsedMs": 319.3,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.0319300000000745,
+            "fixed": 0.02,
+            "total": 0.12314068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1775,
+            "changedSpanPx": 93
+          }
+        },
+        {
+          "slot": 2,
+          "outcome": "ready",
+          "elapsedMs": 460.2,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.046019999999925496,
+            "fixed": 0.02,
+            "total": 0.13723068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1226,
+            "changedSpanPx": 92
+          }
+        },
+        {
+          "slot": 3,
+          "outcome": "ready",
+          "elapsedMs": 510.2,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.05101999999992549,
+            "fixed": 0.02,
+            "total": 0.14223068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1706,
+            "changedSpanPx": 92
+          }
+        },
+        {
+          "slot": 4,
+          "outcome": "ready",
+          "elapsedMs": 518,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.0518,
+            "fixed": 0.02,
+            "total": 0.14301068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1746,
+            "changedSpanPx": 93
+          }
+        },
+        {
+          "slot": 5,
+          "outcome": "ready",
+          "elapsedMs": 629.5,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.06295,
+            "fixed": 0.02,
+            "total": 0.15416068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1775,
+            "changedSpanPx": 92
+          }
+        },
+        {
+          "slot": 6,
+          "outcome": "ready",
+          "elapsedMs": 639.1,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.06391000000014901,
+            "fixed": 0.02,
+            "total": 0.15512068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1807,
+            "changedSpanPx": 94
+          }
+        },
+        {
+          "slot": 7,
+          "outcome": "ready",
+          "elapsedMs": 672.1,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.06721000000014901,
+            "fixed": 0.02,
+            "total": 0.15842068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1627,
+            "changedSpanPx": 93
+          }
+        },
+        {
+          "slot": 8,
+          "outcome": "ready",
+          "elapsedMs": 751.1,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.07511000000014902,
+            "fixed": 0.02,
+            "total": 0.16632068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1792,
+            "changedSpanPx": 94
+          }
+        },
+        {
+          "slot": 9,
+          "outcome": "ready",
+          "elapsedMs": 774.5,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.07745,
+            "fixed": 0.02,
+            "total": 0.16866068
+          },
+          "estimate": "Within estimate",
+          "pixels": {
+            "width": 512,
+            "height": 512,
+            "changedPixels": 1317,
+            "changedSpanPx": 92
+          }
+        },
+        {
+          "slot": 10,
+          "outcome": "frame",
+          "elapsedMs": 775.3,
+          "pageMB": 8.901335,
+          "charges": {
+            "network": 0.07121068,
+            "machine": 0.07753000000007451,
+            "fixed": 0.02,
+            "total": 0.16874068
+          },
+          "estimate": "Within estimate"
+        }
+      ]
+    }
+  ]
+}

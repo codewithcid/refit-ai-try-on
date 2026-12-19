@@ -1,12 +1,14 @@
 import {show,icon,esc,modal} from './ui.js'
 import {warmTracker} from './tracker.js'
-import {products,analyseSelfie,gallery,renderPair,png,bands,checkedImage} from './collection.js'
+import {products,analyseSelfie,gallery,renderPair,png,bands} from './collection.js'
 import {hasDetails,detail,detailedItems} from './detail.js'
 import {record} from './pilot.js'
 import {fileCase} from './review-input.js'
 import {read} from './try-render.js'
+import {frameWorkers} from './frame-workers.js'
 import {openVisit} from './visit.js'
 
+let batchSerial=0
 const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
 const save=(blob,name)=>{
  const a=document.createElement('a')
@@ -25,9 +27,10 @@ export function picks(ctx){
  const state=ctx.collection??={}
  const $=s=>document.querySelector(s)
  const builtins=[{id:'sienna',name:'Sienna'},...ctx.photoFrames].slice(0,10).map(f=>({ref:f.id,name:f.name,url:'assets/front/'+f.id+'.webp'}))
- let closed=false,busy=false,swap=-1
+ let closed=false,busy=false,swap=-1,pool
+ let previews=Promise.resolve()
  state.items??=builtins.map(t=>({...t}));state.chosen??=[]
- ctx.cleanup=()=>{closed=true}
+ ctx.cleanup=()=>{closed=true;pool?.close()}
  show(`<div class="edit">
   <div class="intro"><div><div class="micro">The fitting room</div><h1>Your picks<em>.</em></h1>
   <p>One portrait. Up to ten frames. Shortlist two to see them side by side.</p></div>
@@ -78,10 +81,10 @@ export function picks(ctx){
    state.chosen=[]
  }
  function tile(i){
-   const item=state.items[i],card=$('[data-slot="'+i+'"]')
+   const item=state.items[i],card=$('[data-slot="'+i+'"]'),error=item.error||item.inputError
    const caption=item.rim?.rectified?'Estimated':item.usedPreview?'Preview':item.ms!=null?(item.ms/1000).toFixed(2)+' s':item.width?item.width+' mm':'Front view'
    card.innerHTML=`<button class="pickImage" aria-label="${item.output?'Inspect':'Replace'} ${esc(item.name)}"></button>
-    <div class="pickLabel"><span>${esc(item.name)}</span><small>${item.error?'Retry':caption}</small></div>`
+    <div class="pickLabel"><span>${esc(item.name)}</span><small>${error?'Retry':caption}</small></div>`
    const box=card.querySelector('.pickImage')
    if(item.output){
      const {x,y,width}=state.pose,c=item.output,side=Math.min(c.width,c.height,width*1.9)
@@ -103,18 +106,29 @@ export function picks(ctx){
      }
      card.append(select)
    }else{
-     if(item.error){
-       box.textContent='Replace image ↗';box.title=item.error;box.classList.add('badFrame')
+     if(error){
+       box.textContent='Replace image ↗';box.title=error;box.classList.add('badFrame')
+       box.setAttribute('aria-label','Replace '+item.name+'. '+error)
+     }else if(item.file&&state.source){
+       // The render queue is about to decode this upload. Do not also hand
+       // all ten originals to <img> for full-size decoding in parallel.
+       box.textContent='Preparing…'
+     }else if(item.file){
+       // Frame-first uploads need only small thumbnails. Decode serially
+       // and abandon queued work when another selection replaces the grid.
+       previews=previews.then(async()=>{
+         if(closed||!box.isConnected||pool)return
+         const preview=await read(item.file,420)
+         if(closed||!box.isConnected)return
+         preview.style.padding='8%'
+         box.append(preview)
+       }).catch(e=>{
+         if(closed||!box.isConnected)return
+         item.error=e.message||'Unreadable frame'
+         tile(i)
+       })
      }else{
-       const img=new Image();img.alt=''
-       if(item.file){
-         checkedImage(item.file).then(file=>{
-           if(!img.isConnected)return
-           const url=URL.createObjectURL(file)
-           img.onload=img.onerror=()=>URL.revokeObjectURL(url)
-           img.src=url
-         }).catch(()=>{img.alt='Unreadable frame'})
-       }else img.src=item.url
+       const img=new Image();img.alt='';img.src=item.url
        box.append(img)
      }
      box.onclick=()=>{swap=i;$('#pickProducts').multiple=false;$('#pickProducts').click()}
@@ -124,7 +138,7 @@ export function picks(ctx){
    if(closed)return
    $('#sheet').innerHTML=state.items.map((_,i)=>'<article data-slot="'+i+'"></article>').join('')
    state.items.forEach((_,i)=>tile(i))
-   $('#chooseProducts strong').textContent=state.items.some(t=>t.file)?state.items.length+' frame'+(state.items.length===1?'':'s')+' · Change':'Upload frames'
+   $('#chooseProducts strong').textContent=state.items.some(t=>t.file||t.inputError)?state.items.length+' frame'+(state.items.length===1?'':'s')+' · Change':'Upload frames'
    if(state.source){
      snapshot($('#choosePortrait .pickCover'),state.source)
      $('#choosePortrait strong').textContent='Change portrait'
@@ -154,7 +168,13 @@ export function picks(ctx){
      host.after(note)
    }
    host.append(t.output)
-   $('#savePick').onclick=async()=>save(await png(t.output),filename(i))
+   $('#savePick').onclick=async()=>{
+     const output=t.output,name=filename(i)
+     try{
+       const blob=await png(output)
+       if(!closed&&host.isConnected&&d.open&&host.firstChild===output)save(blob,name)
+     }catch(e){fail(e)}
+   }
    $('#inspectBare').onclick=e=>{
      const bare=host.firstChild===t.output
      host.replaceChildren(bare?state.source:t.output)
@@ -170,40 +190,55 @@ export function picks(ctx){
    lock(true)
    try{
      if(indices.length===state.items.length&&matchMedia('(max-width:625px)').matches)$('#editNotice').scrollIntoView({block:'start'})
+     const batchId=++batchSerial
+     pool??=frameWorkers(indices.map(i=>state.items[i]))
      for(const [n,i] of indices.entries()){
-       const t=state.items[i],at=performance.now()
+       const t=state.items[i],job=pool?.jobs.get(t)
+       let at=performance.now()
        notice('Fitting '+(n+1)+' of '+indices.length+' · '+t.name)
-       delete t.output;delete t.error
+       let result
        try{
-         const result=await renderPair(state.source,state.pose,t,state.pd)
+         const rim=job&&await job.ready
          if(closed)return
-         Object.assign(t,result)
-       }catch(e){t.error=e.message}
+         if(job?.at)at=Math.min(at,job.at)
+         result=await renderPair(state.source,state.pose,rim?{...t,rim}:t,state.pd)
+       }catch(e){result={output:null,error:e.message||'Could not render this frame.'}}
        if(closed)return
+       // Publish a slot and its evidence together. An interrupted render must
+       // not erase a previous result or leave a visible tile without a row.
+       delete t.error
+       Object.assign(t,result)
+       if(!t.output)state.chosen=state.chosen.filter(index=>index!==i)
        t.ms=performance.now()-at
        tile(i)
+       record('Shortlist '+(i+1),t.output?'ready':'frame',at,{...state.review,batchId,batchSize:indices.length,styles:['pick-'+(i+1)],yaw:32,elapsedFromStartMs:performance.now()-started,manual:!!t.width,estimated:!!t.rim?.rectified,preview:!!t.usedPreview})
        await tick()
        if(closed)return
-       record('Shortlist '+(i+1),t.output?'ready':'frame',at,{...state.review,styles:['pick-'+(i+1)],yaw:32,elapsedFromStartMs:performance.now()-started,manual:!!t.width,estimated:!!t.rim?.rectified,preview:!!t.usedPreview})
      }
      const n=ready().length
-     state.chosen=state.chosen.filter(i=>state.items[i]?.output)
      const duration=((performance.now()-started)/1000).toFixed(2)+' s'
-     notice(n+' of '+state.items.length+' ready · '+(indices.length<state.items.length?'Replacement ': 'Batch ')+duration+' · '+(n===state.items.length?'Tap a portrait to inspect. Use + to shortlist.':'Replace the flagged frames with a straight-on product photo.'))
-   }finally{lock(false)}
+     const hint=n===state.items.length?'Tap a portrait to inspect. Use + to shortlist.':
+       state.items.some(t=>t.inputError)?'Replace flagged images with JPEG, WebP or PNG files under 12 MB.':
+       'Replace the flagged frames with a straight-on product photo.'
+     notice(n+' of '+state.items.length+' ready · '+(indices.length<state.items.length?'Replacement ': 'Batch ')+duration+' · '+hint)
+   }finally{pool?.close();pool=null;lock(false)}
  }
  async function face(file,replacing=false,started=performance.now(),sample=false){
-   if(!file||busy)return
+   if(!file||closed||busy)return
    lock(true);notice('Checking your portrait…')
    const review=await fileCase(file,sample)
    if(closed)return
    try{
+     // Product isolation is independent of the wearer. Start it while the
+     // detector is loading, but publish nothing until the portrait passes.
+     pool=frameWorkers(state.items)
      const result=await analyseSelfie(file)
      if(closed)return
      if(replacing&&state.source||state.pd==='iris'&&!result.pose.irisReference)state.pd=null
      Object.assign(state,result,{review});discard();layout()
    }catch(e){
      if(!closed){
+       if(pool){pool.close();pool=null;layout()}
        record('Shortlist portrait','portrait',started,review)
        notice(e.message+(state.source?' Previous portrait retained.':''))
      }
@@ -213,13 +248,14 @@ export function picks(ctx){
    await run(undefined,started)
  }
  async function changeFrames(files){
-   if(!files.length||busy)return
+   if(!files.length||closed||busy)return
    try{
-     const items=products(files)
+     const items=products(files,{keepInvalid:true})
+     for(const item of items)item.uploaded=true
      if(swap===-1){
        state.items=items;discard();layout()
        if(state.source)await run()
-       else notice('Frames ready. Choose a portrait to see them on your face.')
+       else notice(items.some(t=>t.inputError)?'Replace flagged images or choose a portrait to try the remaining frames.':'Frames ready. Choose a portrait to see them on your face.')
      }else{
        if(state.items.some((v,i)=>i!==swap&&v.name.toLowerCase()===items[0].name.toLowerCase()))throw Error('That frame is already in your selection.')
        state.items[swap]=items[0]
@@ -265,6 +301,7 @@ export function picks(ctx){
      const items=[]
      for(const t of list){
        const input=t.file?await read(t.file):null
+       if(closed)return
        items.push({name:t.name,rim:t.rim,input,photo:input,fit:t.fit,mode:'auto',ref:t.ref||''})
      }
      if(closed)return
@@ -276,6 +313,7 @@ export function picks(ctx){
    lock(true)
    try{
      const {zipSync}=await import('./assets/archive.js')
+     if(closed)return
      const files={}
      for(const [i,t] of state.items.entries())if(t.output){
        files[filename(i)]=new Uint8Array(await (await png(t.output)).arrayBuffer())
@@ -371,8 +409,6 @@ export function picks(ctx){
        const same=state.items.find(t=>(t.preview??t.file)===item.file)
        if(same)item.width=same.width
      }
-     if(state.dataset.person!==person)state.pd=null
-     Object.assign(state.dataset,{chosen:[...chosen],person,page,hd})
      d.close()
      let portrait=person
      if(hd){
@@ -383,6 +419,10 @@ export function picks(ctx){
        }catch(e){fail(e);return}finally{lock(false)}
        if(closed)return
      }
+     // A manually uploaded portrait may have replaced the last library
+     // selection. Its calibration belongs only to that wearer.
+     if(!state.review?.sample||state.dataset.person!==person)state.pd=null
+     Object.assign(state.dataset,{chosen:[...chosen],person,page,hd})
      state.items=items
      state.source=state.pose=null;state.chosen=[]
      layout();face(portrait,false,started,true)
@@ -392,9 +432,14 @@ export function picks(ctx){
  async function openZip(input,local=false){
    lock(true);notice('Reading the sample gallery on this device…')
    try{
-     state.dataset=await gallery(await input)
-     state.dataset.details=local&&await hasDetails()
-     if(!closed){layout();notice('Gallery ready.');browse()}
+     const file=await input
+     if(closed)return
+     const dataset=await gallery(file)
+     if(closed)return
+     dataset.details=local&&await hasDetails()
+     if(closed)return
+     state.dataset=dataset
+     layout();notice('Gallery ready.');browse()
    }catch(e){fail(e)}finally{lock(false)}
  }
  $('#library').onclick=()=>state.dataset?browse():$('#pickZip').click()

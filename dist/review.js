@@ -4,6 +4,7 @@ import {attempts,clearAttempts,price,cost,breakdown,status,mb,eligible,uniqueCas
 import {rules,setLimit} from './compare-engine.js'
 import {evaluateTryOn,decision} from './try-cases.js'
 import {sessionProof,sensitivity,exampleCharges} from './decision-proof.js'
+import {batchProof} from './batch-proof.js'
 let blind
 const observations=[]
 const fields=[
@@ -43,7 +44,7 @@ export function pilot(ctx){
  <div id="blindPanel" hidden></div>
  <div class="labGrid">
  <section class="caseBook" id="reviewPanel"><div class="labCap">01 &nbsp; / &nbsp; Real attempts</div><h2>Visual review</h2>
- <p>Review identity, frame shape, bridge alignment and realism. Mark a judge case only for a distinct, unseen input. Count each attempt once. A visual miss requires a retry. Wrong identity or unintended disclosure blocks launch.</p>
+ <p>Review identity, frame shape, bridge alignment and realism. Mark a judge case only for an unseen input. Marking a shortlist includes all its frames, even failed ones. A visual miss requires a retry. Wrong identity or unintended disclosure blocks launch.</p>
  <div id="real"></div><p class="small" id="rates"></p>
  <details><summary>How the decision works</summary><p>Require ≥95% synthetic checks and zero blockers. Require three or more distinct judge cases, all visually accepted and estimated below both limits. Verify costs before a pilot. A retry is a separate attempt. A correct refusal can pass a safety fixture and still leave a shopper without a preview.</p></details>
  </section>
@@ -56,6 +57,7 @@ export function pilot(ctx){
  <p>On-device inference costs 0p in API fees. Enter all three rates to estimate each attempt. Use zero only when a charge does not apply.</p>
  <div class="financial">${input('rate','Network (₹/GB)',price.known?price.perGB:'',100000)}${input('machine','Machine (₹/hour)',price.known?price.perHour:'',100000)}${input('fixed','Other (₹/try-on)',price.known?price.perTask:'',100000)}</div>
  <p id="network" role="status"></p>
+ <p id="batchPrice" class="small" role="status"></p>
  <details class="priceProof" id="costExample"><summary>Example only · ${Math.round(exampleCharges().total*100)} paise per image</summary>
  <p>10 MB at ₹8/GB costs 8p. Compute for 0.20 s at ₹360/hour costs 2p. Other charges add 2p.</p><p><b>8p + 2p + 2p = 12p</b></p>
  <p>This example does not set your rates or verify the official cost. Enter the actual rates above to price each logged attempt.</p></details>
@@ -88,7 +90,17 @@ export function pilot(ctx){
     <div><b>#${a.n} · ${a.source}</b> &nbsp; ${a.code}<small>${a.portraitId?'Portrait '+a.portraitId+' · ':''}${seconds(ms)} · ${a.mb.toFixed(2)} MB · ${fee===null?'':paise(fee)+' · '}${status(ms,fee)}${a.manual?' · adjusted':''}${a.estimated?' · estimated rim':''}</small></div>
     ${a.sample?'<small>Demo portrait</small>':'<label><input data-judge="'+i+'" type="checkbox" '+(a.judge?'checked':'')+'> Judge case</label>'}
     <select aria-label="Review attempt ${a.n}" data-result="${i}"><option value="">Unreviewed</option>${a.code==='ready'?'<option value="pass">Accept</option>':''}<option value="retry">Retry</option><option value="blocker">Blocker</option></select></div>`}).join('')||'<a href="#compare">Try a portrait to start the log →</a>'
-   document.querySelectorAll('[data-judge]').forEach(el=>el.onchange=()=>{attempts[el.dataset.judge].judge=el.checked;summary()})
+   const inputs=document.querySelectorAll('[data-judge]')
+   for(const el of inputs)el.onchange=()=>{
+     const row=attempts[el.dataset.judge]
+     for(const slot of inputs){
+       const other=attempts[slot.dataset.judge]
+       if(row===other||row.batchId!=null&&row.batchId===other.batchId){
+         other.judge=slot.checked=el.checked
+       }
+     }
+     summary()
+   }
    document.querySelectorAll('[data-result]').forEach(el=>{
      const row=attempts[el.dataset.result];el.value=row.verdict||''
      el.onchange=()=>{row.verdict=el.value;summary()}
@@ -110,6 +122,17 @@ export function pilot(ctx){
    $('network').textContent=parts
      ? `Attempt #${latest.n} · ${latest.mb.toFixed(2)} MB network ${paise(parts.network)} + ${seconds(duration(latest))} machine ${paise(parts.machine)} + other ${paise(parts.fixed)} = ${paise(parts.total)} estimated · ${status(duration(latest),parts.total)}`
      : mb().toFixed(2)+' MB reported on this page · '+(price.known&&!latest?'Try a frame to see the breakdown.':'Cost unverified')
+   const [batch]=batchProof(attempts,price)
+   let note=''
+   if(batch){
+     const label=`Latest shortlist · ${batch.ready} of ${batch.expected} ready`
+     note=!batch.complete ? label+' · Incomplete log, no shared estimate.'
+       : !batch.charges ? label+' · Enter rates to price this batch.'
+       : label+' · '+money(batch.charges.total)+' total'+
+         (batch.perReady===null?' · No usable previews.':' · '+paise(batch.perReady)+' per ready preview.')+
+         ' Counts page transfer and batch time once, plus other fees for every attempt. The individual limit still applies.'
+   }
+   $('batchPrice').textContent=note
    real()
  }
  $('machine').oninput=$('fixed').oninput=$('rate').oninput=rate
@@ -132,6 +155,9 @@ export function pilot(ctx){
    validScenario=true
    $('projection').innerHTML=[['No lift',r.zeroLiftNet],['Half the proposed change',r.halfwayNet],['Proposed change',r.net]].map(([k,v])=>`<div>${k}<strong>${money(v)}</strong></div>`).join('')
    $('business').textContent='Incremental value per session '+money(r.value)+' · Cost including staff '+money(r.unit)+' · Net contribution '+money(r.net)+' · Break-even lift '+(r.breakEven===null?'undefined':r.breakEven.toFixed(3)+' percentage points')
+   $('business').textContent+=r.breakEvenPerImage>0
+     ? ' · At ten previews, delivery breaks even at '+money(r.breakEvenPerImage)+' per image after staff costs.'
+     : ' · This scenario leaves no budget for paid rendering after staff costs.'
  }
  fields.forEach(([k])=>$(k).oninput=math)
  $('clearEval').onclick=()=>{

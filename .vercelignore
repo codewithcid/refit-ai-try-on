@@ -1,6 +1,7 @@
 .openai
 design
-tools
+tools/*
+!tools/monitor.mjs
 *.zip
 *.blend
 *.md
@@ -11,3 +12,6 @@ source-data/
 AI_Tryon_Synthetic_Data*
 ar-tryon-synthetic-*.zip
 runtime/
+local-results/
+evidence/
+.gitlab-ci.yml
