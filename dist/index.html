@@ -1,11 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8fc">
 <title>RE:FIT · Fitting studio</title>
 <link rel="stylesheet" href="picks.css">
-<script type="module" async src="tracker.js"></script>
+<script>if(location.protocol!=='file:')import('./tracker.js').catch(()=>{})</script>
 <link rel="stylesheet" href="checks.css">
 <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="campaign.css"><link rel="stylesheet" href="mirror.css"><link rel="stylesheet" href="passport.css"><link rel="stylesheet" href="portrait.css"></head>
 <body><header><div class="top"><a class="brand" href="#studio"><img src="assets/mark.svg" alt="">RE<span>:</span>FIT</a>
 <nav aria-label="Main"></nav><div class="tools"><button data-action="guide" class="how">How it works</button><button id="help" aria-label="Help and privacy"></button></div></div></header>
-<main tabindex="-1"></main><footer><span>RE:FIT &nbsp; / &nbsp; Vision Hack prototype</span><a href="#pilot">Try-on evaluation</a></footer><dialog></dialog>
+<main tabindex="-1">
+<section id="startupNotice" class="page" hidden aria-live="polite">
+  <div class="micro">RE:FIT &nbsp; / &nbsp; AI Try-On</div>
+  <h1 id="startTitle">Open the fitting room.</h1>
+  <p id="startMessage">For local use, open <strong>Start Practice.cmd</strong> in the project folder.</p>
+  <div class="row">
+    <a class="primary" id="openStudio" href="https://refit-vision-hack.vercel.app/#picks" referrerpolicy="no-referrer">Open online studio →</a>
+    <a class="outline" id="openLocalStudio" href="http://127.0.0.1:4173/#picks" referrerpolicy="no-referrer">Open local studio</a>
+  </div>
+</section>
+<noscript>RE:FIT needs JavaScript. Enable it in your browser to open the fitting room.</noscript>
+</main><footer><span>RE:FIT &nbsp; / &nbsp; Vision Hack prototype</span><a href="#pilot">Try-on evaluation</a></footer><dialog></dialog>
 <script src="assets/gsap.min.js"></script><script src="assets/ScrollTrigger.min.js"></script><script src="assets/lenis.min.js"></script>
-<script type="module" src="app.js"></script></body></html>
+<script src="startup.js" onerror="document.getElementById('startupNotice').hidden=false"></script></body></html>

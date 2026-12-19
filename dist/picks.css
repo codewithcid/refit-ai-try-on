@@ -1,3 +1,8 @@
+#startupNotice{max-width:730px;padding:clamp(42px,12vh,130px) 0;margin:auto}
+#startupNotice h1{margin:16px 0}
+#startupNotice p{max-width:54ch;font-size:1.06rem;line-height:1.6;margin-bottom:26px}
+#startupNotice .row{flex-wrap:wrap;gap:12px}
+#startupNotice a{display:inline-flex;align-items:center;text-decoration:none;justify-content:center}
 .picksLink,.editFoot,.editOptions,.sampleActions,.sampleTabs{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .picksLink{background:#162938;color:white;padding:15px 22px;margin:0 0 24px;justify-content:space-between}
 .picksLink b{font-size:1.05rem;font-weight:550}

@@ -9,6 +9,12 @@ Run these scripts from the tools directory. Use Node 22 or later and run `npm in
 
 None of these tools run on the public site.
 
+## Opening the studio
+
+Run **Start Practice.cmd** in the extracted project folder on Windows, or run `npm run practice` from the project root. Open [Your picks](http://127.0.0.1:4173/#picks) and keep the server running. A browser opening `dist/index.html` directly from disk cannot import the app modules. The launcher checks for RE:FIT on the two local demo ports, 4173 and 4189, then shows offline instructions if neither is available. The online link requires an explicit click.
+
+With the local studio running, use `node verify-startup.mjs` from the tools directory to test file launch, offline help and recovery from a failed module load.
+
 ## Track 03
 
 - Run `node verify-cases.mjs` to check a single bad frame on a narrow screen, reset the collection, re-upload a renamed file and inspect the anonymous evidence export. It uses the NASA fixture.
