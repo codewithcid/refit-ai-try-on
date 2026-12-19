@@ -11,6 +11,9 @@ None of these tools run on the public site.
 
 ## Track 03
 
+- Run `node verify-cases.mjs` to check a single bad frame on a narrow screen, reset the collection, re-upload a renamed file and inspect the anonymous evidence export. It uses the NASA fixture.
+- Run `node benchmark-picks.mjs --all --detail` to attempt one pair per product in the prepared gallery. The product stride is coprime to 448. The portrait stride is coprime to 321, so every portrait occurs once before any repeats. This includes the two groups of 40. The script prints aggregate results only.
+
 - Run `node verify-picks.mjs` to check one failed product among ten, individual replacement, sizing, ZIP export, mobile widths and A/B comparison. Set `GALLERY` to a local gallery ZIP to test the sample browser. For event data use the loopback site.
 - Run `node verify-studio.mjs` to test the built-in AI portrait and demo exclusions. Pass the loopback URL and `--detail` to check high-detail requests and the mobile sample dialog.
 - With an authorised thumbnail archive in `source-data/gallery.zip`, run `python tools/prepare-originals.py "path/to/directory-with-three-Part-ZIPs"` from the project root using Python 3.13 and Pillow 12.2. This checks the expected groups of products and prepares local front views and portrait files up to 1,600 px. No Python code is needed to run the app. Start with `npm run practice`, use **Load event samples**, then check **High detail**. The ordinary ZIP picker uses only the gallery previews.

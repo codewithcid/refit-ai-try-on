@@ -4,7 +4,7 @@ import {warmTracker} from './tracker.js'
 import {facePose,smoothPose,displayPose} from './pose.js'
 import {checkPose} from './verify.js'
 import {startRun} from './trace.js'
-import {record} from './pilot.js'
+import {record,newCase} from './pilot.js'
 import {focus,illumination,canvas as sampler} from './optics.js'
 import {styles,wardrobe,heart,switcherMarkup} from './wardrobe.js'
 
@@ -15,6 +15,7 @@ const clamp=t=>Math.min(1,Math.max(0,t))
 // Keep the same WebGL canvas and mesh through the entire move. Capture the
 // current projection of the front of the frame before lifting it out of its card.
 export function openMirror(view,ctx,index,onClose,options={}){
+ const review=newCase()
  const {T,renderer,canvas,camera,scene,restore}=view
  const items=options.items||styles(ctx),name=items[index].name
  let glasses=view.glasses
@@ -63,7 +64,7 @@ export function openMirror(view,ctx,index,onClose,options={}){
  let sampledAt=-Infinity,swatch,detail,softness=0
  function summarise(reason){
    if(!run)return
-   if(!displayed)record('Live AR',reason?'interrupted':'no lock',started)
+   if(!displayed)record('Live AR',reason?'interrupted':'no lock',started,review)
    const recent=timings.slice(0,Math.min(frames,timings.length)).sort()
    const p95=recent[Math.ceil(recent.length*.95)-1]
    const summary=frames?good+' / '+frames+' valid poses · '+losses+' tracking gaps · '+(elapsed/frames).toFixed(1)+' ms mean · '+p95.toFixed(1)+' ms recent p95 · '+slow+' over 33 ms':'No poses sampled'
@@ -171,7 +172,7 @@ export function openMirror(view,ctx,index,onClose,options={}){
    const onFace=!!(tracked&&!returning&&fit>.98)
    if(onFace&&!displayed){
      displayed=true
-     requestAnimationFrame(()=>{if(!ended)attempt=record('Live AR','ready',started,{manual:range.value!=='100'})})
+     requestAnimationFrame(()=>{if(!ended)attempt=record('Live AR','ready',started,{...review,manual:range.value!=='100'})})
    }
    d.classList.toggle('tracking',onFace)
    if(!failed){
@@ -267,7 +268,7 @@ export function openMirror(view,ctx,index,onClose,options={}){
    if(video.dataset.mirrored==='true'){g.translate(image.width,0);g.scale(-1,1)}
    g.drawImage(video,0,0)
    const current=picker.item
-   const capture={image,size:Number(range.value),id:current.front?current.key:current.asset}
+   const capture={image,size:Number(range.value),id:current.front?current.key:current.asset,review}
    if(options.capture){finish();options.capture(capture);return}
    ctx.still=capture;finish();location.hash='compare'
  }

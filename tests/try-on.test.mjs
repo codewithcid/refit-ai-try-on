@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {business,decision,evaluateTryOn} from '../dist/try-cases.js'
 import {setLimit} from '../dist/compare-engine.js'
-import {breakdown,cost,status} from '../dist/pilot.js'
+import {attempts,clearAttempts,record,breakdown,cost,status,seconds,paise} from '../dist/pilot.js'
 
 const tests=evaluateTryOn()
 for(const t of tests)test('Try-on · '+t.label,()=>assert.equal(t.observed,t.expected))
@@ -52,6 +52,34 @@ test('incomplete pricing remains unverified and explicit zero rates are valid',(
  assert.equal(cost(0,{...rate,perHour:-1},1000),null)
  assert.equal(cost(0,rate),null)
  assert.equal(cost(0,{...rate,perHour:0},1000),0)
+})
+test('losing a judge row or verdict holds the decision until the review is cleared',()=>{
+ const rate={known:true,perHour:0,perGB:0,perTask:0}
+ const add=extra=>record('Test','ready',performance.now(),extra)
+ try{
+   for(const oldest of [{verdict:'blocker'},{judge:true},{judge:true,verdict:'pass'},{verdict:'retry'},{}]){
+     clearAttempts()
+     assert.equal(attempts.evidenceLost,false)
+     add(oldest)
+     for(let i=0;i<56;i++)add({sample:true})
+     for(const portraitId of [1,2,3])add({portraitId,judge:true,verdict:'pass'})
+     assert.equal(attempts.evidenceLost,false)
+     add({sample:true})
+     add({sample:true})
+     assert.equal(attempts.length,60)
+     const marked=!!(oldest.judge||oldest.verdict)
+     assert.equal(attempts.evidenceLost,marked)
+     assert.match(decision(tests,attempts,rate),marked?/^Hold · incomplete evidence/:/^Pilot candidate/)
+   }
+ }finally{clearAttempts()}
+})
+test('displayed time and price distinguish strict limits from just below them',()=>{
+ assert.equal(seconds(19999),'<20.00 s')
+ assert.equal(seconds(20000),'20.00 s')
+ assert.equal(seconds(1234),'1.23 s')
+ assert.equal(paise(.199999),'<20.00p')
+ assert.equal(paise(.2),'20.00p')
+ assert.equal(paise(.01),'1.00p')
 })
 test('batch wait alone can put a reviewed attempt over the cost limit',()=>{
  const rows=[1,2,3].map(portraitId=>({portraitId,judge:true,ms:100,mb:0,verdict:'pass',code:'ready'}))

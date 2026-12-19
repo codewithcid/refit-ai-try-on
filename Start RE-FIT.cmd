@@ -1,5 +1,9 @@
 @echo off
-cd /d "%~dp0"
+setlocal
+cd /d "%~dp0" || exit /b 1
+set "PORT=4173"
+set "NODE=node"
+if exist "runtime\node.exe" set "NODE=runtime\node.exe"
 start "" http://127.0.0.1:4173
-node server.mjs
+"%NODE%" server.mjs
 pause

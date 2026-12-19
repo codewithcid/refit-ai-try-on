@@ -31,7 +31,7 @@ try{
  await click('.receipt a');await page.waitForSelector('#rerun')
  await page.locator('#rate').fill('8')
  await page.locator('#fixed').fill('0.01')
- if(await page.locator('#machine').count())await page.locator('#machine').fill('60')
+ await page.locator('#machine').fill('60')
  await page.locator('#yaw').fill('30')
  await click('#rerun')
  assert.match(await page.textContent('#call'),/95%/)

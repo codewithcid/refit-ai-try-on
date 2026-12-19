@@ -3,6 +3,7 @@ import {rules} from './compare-engine.js'
 import {read,extract,measurePortrait,withHinges} from './try-render.js'
 import {canvas,defaults,render} from './optics.js'
 import {record,receipt,newCase} from './pilot.js'
+import {fileCase} from './review-input.js'
 import {startRun} from './trace.js'
 import {loadStyle,styles} from './wardrobe.js'
 import {mountFrame,disposeFrame} from './viewer.js'
@@ -128,8 +129,10 @@ export function compare(ctx){
    }
  }
  async function portrait(input,captured=false){
-   review=newCase()
    const token=++ticket,at=performance.now(),run=startRun('Photo · portrait')
+   const caseInfo=captured?(incoming?.review??newCase()):await fileCase(input)
+   if(closed||token!==ticket)return
+   review=caseInfo
    $('.looks').hidden=true;$('.photoStart').hidden=false
    source=pose=null;last=null;manual=false
    if(!captured)adjustments.clear()

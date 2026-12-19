@@ -1,5 +1,9 @@
 // Tab-only, bounded, no images, file names or face coordinates.
-export const attempts=[]
+export const attempts=Object.assign([],{evidenceLost:false})
+export function clearAttempts(){
+ attempts.length=0
+ attempts.evidenceLost=false
+}
 let serial=0
 // Opaque tab-local IDs keep ten frames on one portrait from being counted
 // as ten different judge inputs. Never derive identifiers from user pixels.
@@ -28,10 +32,22 @@ export function status(ms,fee){
 }
 export function record(source,code,started,extra={}){
  const row={n:(attempts[0]?.n||0)+1,source,code,ms:performance.now()-started,mb:mb(),...extra}
- attempts.unshift(row);attempts.length=Math.min(attempts.length,60)
+ attempts.unshift(row)
+ if(attempts.length>60){
+   const oldest=attempts.pop()
+   // A later batch must never turn a lost verdict into a passing review.
+   if(oldest.judge||oldest.verdict)attempts.evidenceLost=true
+ }
  return row
 }
+// Keep a value just below a strict limit distinguishable from the limit.
+function displayLimit(value){
+ const rounded=value.toFixed(2)
+ return value<20&&rounded==='20.00'?'<20.00':rounded
+}
+export const seconds=ms=>displayLimit(ms/1000)+' s'
+export const paise=fee=>displayLimit(fee*100)+'p'
 export function receipt(row){
  const ms=duration(row),fee=cost(row.mb,price,ms)
- return (ms/1000).toFixed(2)+' s · 0p API · '+(fee===null?'Rates pending':(fee*100).toFixed(2)+'p estimated')+' · '+status(ms,fee)
+ return seconds(ms)+' · 0p API · '+(fee===null?'Rates pending':paise(fee)+' estimated')+' · '+status(ms,fee)
 }

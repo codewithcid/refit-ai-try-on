@@ -1,5 +1,6 @@
 import {show,btn} from './ui.js'
-import {attempts,price,cost,breakdown,status,mb,eligible,uniqueCases,duration} from './pilot.js'
+import {forgetInputs} from './review-input.js'
+import {attempts,clearAttempts,price,cost,breakdown,status,mb,eligible,uniqueCases,duration,seconds,paise} from './pilot.js'
 import {rules,setLimit} from './compare-engine.js'
 import {evaluateTryOn,decision,business} from './try-cases.js'
 const observations=[]
@@ -11,7 +12,6 @@ const fields=[
 const scenario=Object.fromEntries(fields.map(([key,,v])=>[key,v]))
 const percent=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—'
 const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:3})
-const paise=n=>(n*100).toFixed(2)+'p'
 const input=(key,name,val,max)=>`<label>${name}<input type="number" min="0" max="${max}" step="any" value="${val}" id="${key}" required></label>`
 export function pilot(){
  const $=id=>document.getElementById(id)
@@ -49,14 +49,16 @@ export function pilot(){
  function summary(){
    $('call').textContent=decision(tests,attempts,price)
    const ready=attempts.filter(a=>a.code==='ready'),judges=eligible(attempts)
-   $('summary').textContent=tests.filter(t=>t.pass).length+'/'+tests.length+' synthetic checks · '+uniqueCases(judges)+' judge cases · '+judges.filter(a=>a.verdict==='pass').length+'/'+judges.length+' marked attempts accepted'
+   $('summary').textContent=attempts.evidenceLost
+     ? 'The 60-attempt log dropped marked evidence. Export the remaining records, then clear session evidence and repeat the review.'
+     : tests.filter(t=>t.pass).length+'/'+tests.length+' synthetic checks · '+uniqueCases(judges)+' judge cases · '+judges.filter(a=>a.verdict==='pass').length+'/'+judges.length+' marked attempts accepted'
    $('rates').textContent=attempts.length?'Preview produced '+percent(ready.length,attempts.length)+' · Manual adjustment '+percent(ready.filter(r=>r.manual).length,ready.length)+' · Retake or error '+percent(attempts.length-ready.length,attempts.length)+' · Exported comparisons '+attempts.filter(a=>a.saved).length:'Waiting for a real attempt.'
  }
  function real(){
    $('real').innerHTML=attempts.map((a,i)=>{
     const ms=duration(a),fee=cost(a.mb,price,ms)
     return `<div class="reviewRow">
-    <div><b>#${a.n} · ${a.source}</b> &nbsp; ${a.code}<small>${a.portraitId?'Portrait '+a.portraitId+' · ':''}${(ms/1000).toFixed(2)} s · ${a.mb.toFixed(2)} MB · ${fee===null?'':paise(fee)+' · '}${status(ms,fee)}${a.manual?' · adjusted':''}${a.estimated?' · estimated rim':''}</small></div>
+    <div><b>#${a.n} · ${a.source}</b> &nbsp; ${a.code}<small>${a.portraitId?'Portrait '+a.portraitId+' · ':''}${seconds(ms)} · ${a.mb.toFixed(2)} MB · ${fee===null?'':paise(fee)+' · '}${status(ms,fee)}${a.manual?' · adjusted':''}${a.estimated?' · estimated rim':''}</small></div>
     ${a.sample?'<small>Demo portrait</small>':'<label><input data-judge="'+i+'" type="checkbox" '+(a.judge?'checked':'')+'> Judge case</label>'}
     <select aria-label="Review attempt ${a.n}" data-result="${i}"><option value="">Unreviewed</option>${a.code==='ready'?'<option value="pass">Accept</option>':''}<option value="retry">Retry</option><option value="blocker">Blocker</option></select></div>`}).join('')||'<a href="#compare">Try a portrait to start the log →</a>'
    document.querySelectorAll('[data-judge]').forEach(el=>el.onchange=()=>{attempts[el.dataset.judge].judge=el.checked;summary()})
@@ -79,7 +81,7 @@ export function pilot(){
    price.perGB=+$('rate').value;price.perTask=+$('fixed').value;price.perHour=+$('machine').value
    const latest=attempts[0],parts=latest&&breakdown(latest.mb,price,duration(latest))
    $('network').textContent=parts
-     ? `Attempt #${latest.n} · ${latest.mb.toFixed(2)} MB network ${paise(parts.network)} + ${(duration(latest)/1000).toFixed(2)} s machine ${paise(parts.machine)} + other ${paise(parts.fixed)} = ${paise(parts.total)} estimated · ${status(duration(latest),parts.total)}`
+     ? `Attempt #${latest.n} · ${latest.mb.toFixed(2)} MB network ${paise(parts.network)} + ${seconds(duration(latest))} machine ${paise(parts.machine)} + other ${paise(parts.fixed)} = ${paise(parts.total)} estimated · ${status(duration(latest),parts.total)}`
      : mb().toFixed(2)+' MB reported on this page · '+(price.known&&!latest?'Try a frame to see the breakdown.':'Cost unverified')
    real()
  }
@@ -100,10 +102,14 @@ export function pilot(){
    $('business').textContent='Value per attempt '+money(r.value)+' · Cost including staff '+money(r.unit)+' · Net contribution '+money(r.net)+' · Break-even lift '+(r.breakEven===null?'undefined':r.breakEven.toFixed(3)+' percentage points')
  }
  fields.forEach(([k])=>$(k).oninput=math)
- $('clearEval').onclick=()=>{if(confirm('Clear all attempts and observations in this tab?')){attempts.length=observations.length=0;rate();counts()}}
+ $('clearEval').onclick=()=>{
+   if(!confirm('Clear all attempts and observations in this tab?'))return
+   clearAttempts();forgetInputs();observations.length=0
+   rate();counts()
+ }
  $('exportEval').onclick=()=>{
    const a=document.createElement('a')
-   const data={time:new Date().toISOString(),decision:decision(tests,attempts,price),tests,rules,price,attempts,observations,illustrative:scenario,projection:business(scenario)}
+   const data={time:new Date().toISOString(),decision:decision(tests,attempts,price),evidenceLost:attempts.evidenceLost,tests,rules,price,attempts,observations,illustrative:scenario,projection:business(scenario)}
    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='refit-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
  }
  run();rate();counts();math()

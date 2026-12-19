@@ -51,6 +51,8 @@ Technical handoff from detector to renderer is `{code, pose?: {x, y, width, yaw,
 
 ### Practice results on 19 December
 
+**Full gallery pass** · [Reproduce locally](tools/README.md#track-03) with `node benchmark-picks.mjs --all --detail`. Each of 448 products was paired once. All 321 portraits were used and 127 were repeated. The app produced 446 PNGs under 20 seconds. One product view was too oblique to reconstruct and one portrait exceeded the pose limit. The median successful pair took 200 ms, p95 was 270 ms and the slowest took 598 ms. Shared gallery preparation took 345 ms. No detailed input was missing. No frame used a fallback thumbnail. Among the 446 successes, 50 had estimated yaw below −10°, 344 lay within ±10° and 52 exceeded 10°. This is a front-heavy set. The two smaller groups below overlap this run.
+
 These are reproducible engineering checks on an AMD Ryzen 7 6800H system in headless Chrome. They measure whether a PNG was produced within the time limit. Each run starts a new browser. The page and gallery load precede the timed loop. The timer includes input preparation for that pair, detection, rendering and PNG encoding. P95 and maximum cover successful attempts only. A rejected product counts against the success rate.
 
 | Practice sample | Under 20 s | P95 | Slowest success | Gallery preparation |
@@ -65,6 +67,12 @@ The groups use disjoint faces and products. Each row at a different resolution r
 On all 448 products, the detailed path extracted 442 directly, mirrored four angled rims and separated one dark frame from a gradient backdrop. Both resolutions rejected one severe angle. A separate test encoded all ten products on each of six portraits across three yaw ranges and two image brightness ranges. Those bins use a face-lighting proxy. They do not constitute a controlled relighting study. Hair intersections and far-side lens width on strong turns still need review.
 
 **Sizing and review safeguards.** The opt-in adult iris estimate uses the [Google Research iris reference](https://research.google/blog/mediapipe-iris-real-time-iris-tracking-depth-estimation/) on sharp near-frontal images. Both diameters must agree within 12% and each must span at least 14 pixels. Entering a known pupil distance overrides the estimate. The band widths are illustrative. No physical size error has been measured. One portrait contributes at most one judge case across its ten looks and comparison. Built-in and library portraits are excluded. Reviewers must still recognise repeat uploads, and should test each distinct case on a fresh photo. The tab stores only an incremental number for linking the review rows.
+
+### Review integrity
+
+Each live camera session and its captured comparison share one review number. Exact copies of an uploaded portrait reuse that number in the same tab even if the file is renamed. The browser matches file bytes with a temporary SHA-256 digest. No identifiers derived from the file, filenames or images are included in the evidence export. A recrop or re-encoding can create a different file, so a reviewer still confirms that the wearers and cases are distinct. Clearing evidence resets the matching table.
+
+The review log retains up to 60 attempts. If it drops a marked case or a verdict, the evaluation stays on hold and the export records incomplete evidence. Export the remaining entries, clear the log and rerun the assessment.
 
 ### Decisions made during the sprint
 

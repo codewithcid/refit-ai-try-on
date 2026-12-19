@@ -2,7 +2,8 @@ import {show,icon,esc,modal} from './ui.js'
 import {warmTracker} from './tracker.js'
 import {products,analyseSelfie,gallery,renderPair,png,bands,checkedImage} from './collection.js'
 import {hasDetails,detail,detailedItems} from './detail.js'
-import {record,newCase} from './pilot.js'
+import {record} from './pilot.js'
+import {fileCase} from './review-input.js'
 import {read} from './try-render.js'
 
 const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
@@ -164,7 +165,7 @@ export function picks(ctx){
    if(!state.source){$('#pickSelfie').click();return}
    lock(true)
    try{
-     if(indices.length>1&&matchMedia('(max-width:625px)').matches)$('#editNotice').scrollIntoView({block:'start'})
+     if(indices.length===state.items.length&&matchMedia('(max-width:625px)').matches)$('#editNotice').scrollIntoView({block:'start'})
      for(const [n,i] of indices.entries()){
        const t=state.items[i],at=performance.now()
        notice('Fitting '+(n+1)+' of '+indices.length+' · '+t.name)
@@ -189,8 +190,9 @@ export function picks(ctx){
  }
  async function face(file,replacing=false,started=performance.now(),sample=false){
    if(!file||busy)return
-   const review=newCase(sample)
    lock(true);notice('Checking your portrait…')
+   const review=await fileCase(file,sample)
+   if(closed)return
    try{
      const result=await analyseSelfie(file)
      if(closed)return
@@ -242,7 +244,13 @@ export function picks(ctx){
  $('#renderAll').onclick=()=>run()
  $('#pickSelfie').onchange=e=>{const f=e.target.files[0];e.target.value='';face(f,true)}
  $('#pickProducts').onchange=e=>{const files=[...e.target.files];e.target.value='';changeFrames(files)}
- $('#clearPicks').onclick=()=>{ctx.collection=null;location.hash='compare'}
+ $('#clearPicks').onclick=()=>{
+   ctx.cleanup()
+   ctx.collection=null
+   picks(ctx)
+   window.scrollTo({top:0,behavior:'instant'})
+   document.querySelector('#choosePortrait').focus({preventScroll:true})
+ }
  $('#useStudio').onclick=()=>{state.items=builtins.map(t=>({...t}));discard();layout();if(state.source)run()}
  $('#comparePicks').onclick=async()=>{
    if(state.chosen.length!==2)return

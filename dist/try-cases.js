@@ -50,6 +50,7 @@ export function evaluateTryOn(){
 export function decision(tests,rows,rate){
  const blockers=tests.filter(t=>!t.pass&&t.severity==='Blocker')
  if(blockers.length||rows.some(r=>r.verdict==='blocker'))return 'Hold · blocker'
+ if(rows.evidenceLost)return 'Hold · incomplete evidence'
  if(tests.filter(t=>t.pass).length/tests.length<.95)return 'Hold · below 95%'
  const reviewed=eligible(rows)
  const checks=reviewed.map(r=>status(duration(r),cost(r.mb,rate,duration(r))))
