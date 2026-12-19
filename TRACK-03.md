@@ -20,13 +20,14 @@ Lenskart's [FY26 annual report, omnichannel section](https://nsearchives.nseindi
 
 ## Build contract
 
-A successful photo attempt produces two distinct, labelled views of the same person. The user can inspect the original, swap either frame, adjust height and size and export a PNG. The user remains the judge of realism. Face Landmarker estimates placement without training or sending a portrait to a remote model. The original face pixels form the base of both views. The photo path composites front views of the frames. The live path tracks full 3D meshes.
+A successful photo attempt produces two labelled views of the same person. The wearer can inspect the original, swap either frame, adjust height, size, lateral position and tilt and export a PNG. The wearer judges realism. Face Landmarker estimates placement locally. The original face pixels form the base of both views. The photo path projects the front of the frame over the portrait. Live AR supports prepared meshes and curved, textured fronts with estimated arms.
 
 | Input → action | Policy and output | Failure or human action | Verification |
 | --- | --- | --- | --- |
 | JPEG, PNG or WebP up to 12 MB → decode | Local only. Bound long edge to 1,600 px | Reject unreadable images. Ask for a new file | Browser invalid-file test |
 | Portrait → landmarks | Screen for a single detected face, enough scale, uncropped anchor and acceptable pose | Retake when uncertain. Default maximum yaw 20°. Live AR follows one face and should be used alone | Cases 1–13 in [try-cases.js](dist/try-cases.js) |
-| Frame → overlay | Use a cached front render or segment light neutral pixels from an uploaded product shot | Require a front view with a white or transparent background. Check both rims and bridge. Reject unsuitable masks | Cases 14–16 and uploaded-frame browser test |
+| Frame → overlay | Use a cached front render or trace two rims, suppress rear arms and infer tint from a product shot | Prefer a front view on plain light or transparent backing. Crop out text, inspect the bridge and adjust lens finish or retry | Cases 14–16 and [optics tests](tests/optics.test.mjs) |
+| Uploaded frame → live | Map the front to a curved mesh and estimate sides from hinges. Match exposure and focus locally | Ask for camera access on request. Reject unsuitable images. Use a photo if WebGL 2 is unavailable | [Crop, live switch and still handoff](tools/verify-upload.mjs) |
 | Pose + styles → compare | Render the same crop twice. Keep raw photo pixels local. No beauty filter | User checks identity, occlusion, frame fidelity and alignment. Retry or adjust | [Portrait browser test](tools/verify-portrait.mjs) plus human review |
 | Camera → comparison | User taps Compare. Release the stream and process the still locally | Keep only a single wearer in view. Retry with a portrait after denial | [Simulated camera test](tools/verify-demo.mjs) |
 | Comparison → PNG | Export only after explicit click. No background saving or sharing | User decides where to share it. Original mode disables export | Browser download assertion |
@@ -42,7 +43,9 @@ Technical handoff from detector to renderer is `{code, pose?: {x, y, width, yaw,
 4. The internal pilot rule requires ≥95% of synthetic cases, zero blockers, at least three marked judge attempts, all marked cases visually accepted, and estimated costs and times below both limits. This rule is our proposal. It is separate from the official judging bar. A passing estimate still needs actual cost verification.
 5. Export evidence before reloading. The log is capped at 60 rows in memory. Rejected inputs retain a reason. Convert newly observed failures into de-identified test fixtures, add them to the suite and rerun before deployment. The photo tests cover deterministic policy and geometry. They cannot score photorealism.
 
-**Current limitations.** Side poses, tinted backgrounds, rimless products, arms visible behind the rims, existing spectacles and hair can cause poor composites. A detector may miss another face. The photo gate is heuristic. Imported product images work in the portrait comparison only. Live try-on uses the prepared 3D collection. The comparison strip uses the 15 bundled styles even if the separate ReFrame catalogue is changed.
+**Current limitations.** Side poses, tinted backgrounds, rimless products, folded arms, existing spectacles and hair can cause poor composites. A detector may miss another face. One front view cannot establish exact side geometry, optical power or physical fit. Uploaded styles last for the current comparison and its live session. The comparison strip keeps the 15 bundled styles plus up to two uploads even if the separate ReFrame catalogue is changed.
+
+**Timing scope.** The portrait timer starts on file selection or capture. Replacing a product on an existing portrait measures decode through both previews appearing. When starting with a product alone, preparation precedes the live or photo timer. Measure the entire customer journey separately, including page load, cropping, permission prompts and retries. An individual render time cannot establish end-to-end compliance.
 
 ## Impact and launch judgment
 

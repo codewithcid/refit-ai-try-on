@@ -2,11 +2,19 @@
 
 **Solo · Track 03 · AI PM** &nbsp; [Try a portrait](https://refit-vision-hack.vercel.app/#compare) · [Review live results](https://refit-vision-hack.vercel.app/#pilot) · [Product spec, evidence, launch criteria and pitch](TRACK-03.md)
 
-Compare two frames on the same face, from the same angle. Choose a front-facing portrait or use **Compare** during live AR. Tap either preview to change its style. Upload a front-facing product photo on white or transparent backing, check the original and save a labelled PNG. The app keeps the face local. The comparison image is written only when requested.
+Compare two frames on the same face, from the same angle. Bring a portrait, a product image, or both. Camera frames and photos stay in your browser. Save a full portrait or a labelled comparison as a PNG.
 
 ![Side-by-side try-on with the NASA astronaut fixture](design/previews/Try-on.png)
 
-The [portrait engine](dist/compare-engine.js) uses an image-mode Face Landmarker to check pose, then [composites](dist/compare.js) front renders of the frames onto an identical crop. The trigger for live AR uses the 3D models. Open **Try-on evaluation** in the footer for the separate 21-case suite, editable pose threshold, observed customer timings, human verdicts and scenario model. The 20-second and 20-paise limits are strict. Inference is local. Total cost remains unverified until applicable costs are established. See [Track 03](TRACK-03.md) for the assumptions.
+### Try an unfamiliar frame
+
+1. Open [Compare](https://refit-vision-hack.vercel.app/#compare) and choose **Start with a frame**. Use a straight-on JPEG, PNG or WebP up to 12 MB with both hinges visible on a plain light or transparent background. For screenshots, use **Crop frame image** and drag around both rims with a narrow blank margin.
+2. Choose **Try this frame live** and allow the camera, or select **Choose a photo** for a portrait without glasses. The camera opens on request. **Compare** freezes the mirrored or unmirrored view and releases the camera.
+3. To compare two new products, select the other portrait and choose **Use a frame image**. Switch **Lens finish** to correct a mistaken tint or keep product detail if the automatic cutout removed part of a rim. The detail option can show folded arms. Inspect the bridge, eyes and edges in **Full view**. Adjust each look separately, then export. Uploaded styles are temporary and stay out of Passport.
+
+The [portrait engine](dist/compare-engine.js) checks pose with Face Landmarker. [Frame extraction](dist/frame-matte.js) estimates the backdrop, traces both rim boundaries, suppresses folded arms and estimates tint. [Photo rendering](dist/optics.js) projects a curved front onto the original portrait, matches edge sharpness and lighting, and casts contact and diffuse shadows. [Live reconstruction](dist/upload-model.js) uses the actual extracted front as a Three.js texture with shallow depth, moving highlights and inferred temples. Side geometry, scale and reflections are estimates. Profile shots, rimless frames, very pale edges, hair and glare can need a better input.
+
+Open **Try-on evaluation** in the footer for the separate 21-case suite, editable pose threshold, observed customer timings, human verdicts and scenario model. The 20-second and 20-paise limits are strict. Inference is local. Total cost remains unverified until applicable costs are established. See [Track 03](TRACK-03.md) for the assumptions.
 
 [Open the live demo](https://refit-vision-hack.vercel.app/)  ·  [Run the checks](https://refit-vision-hack.vercel.app/#checks)  ·  [Try a sample lens](https://refit-vision-hack.vercel.app/#sample)  ·  [Open Passport](https://refit-vision-hack.vercel.app/#passport)
 

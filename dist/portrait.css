@@ -51,3 +51,37 @@ body:not(.landing) .launch .outline,body:not(.landing) .labRun .outline{backgrou
 @media(max-width:600px){nav a,nav a:hover,nav a[aria-current]{font-size:clamp(.72rem,3.34vw,.9rem);white-space:nowrap}.mirrorControls label{padding-inline:6px}.mirrorControls button{min-width:55px}.filmCopy .filmActions{gap:15px}.filmCopy .campaignButton{min-width:138px;padding-inline:14px}}
 @media(max-width:360px){.mirrorControls button{min-width:49px}.mirrorControls label{max-width:88px}.mirrorControls output{min-width:26px}}
 @media(max-width:840px){.photoStart,.looks{grid-template-columns:minmax(0,1fr)}.lookPicker{max-width:100%}}
+.lensOptions label{justify-content:space-between}
+.lensOptions select{background:white;border:1px solid #cecac2;border-radius:4px;font:inherit;font-size:.88rem;color:#182936;padding:7px;width:65%}
+.fineFit{border-top:1px solid #dedad2;padding:10px 0 16px;font-size:.86rem}
+.fineFit summary{cursor:pointer;color:#535657}
+.fineFit button{margin-top:12px}
+dialog.photoDetail{padding:0;border:0;background:#141414;max-width:94vw;max-height:92dvh;width:fit-content}
+dialog.photoDetail canvas{display:block;max-width:94vw;max-height:92dvh;object-fit:contain}
+dialog.photoDetail button{position:absolute;z-index:2;right:12px;top:12px;width:40px;height:40px;color:white;background:#171717bf;border-radius:50%}
+.photoDetail::backdrop{background:#151719c9;backdrop-filter:blur(8px)}
+.portrait .row{gap:14px;flex-wrap:wrap}
+.portrait .row button{min-height:40px}
+@media(min-width:841px){.portrait .intro{margin-top:30px;margin-bottom:20px}.compareSide h2{font-size:2.45rem;margin:10px 0}.compareSide .lookPicker button{min-height:35px;padding:4px}.compareSide .small{line-height:1.35}.compareSide .outline{min-height:40px}}
+.lensOptions{padding-bottom:8px}
+#liveUpload{position:relative;margin:0;width:100%;min-height:40px}
+.lensOptions small{font-size:.78rem;display:block;text-align:center;margin-top:5px}
+.portrait .passSource{width:132px;height:50px;left:50%;transform:translateX(-50%)}
+.frameFirstPreview{margin:12px 0;padding:14px;background:#f7f5f1;text-align:center}
+.frameFirstPreview img{height:84px;max-width:100%;display:block;object-fit:contain;margin:auto}
+.frameFirstPreview small{display:block;font-size:.8rem}
+#liveFirst{position:relative}
+.photoStart .row button{margin:0}
+.photoStart .row{margin:22px 0 16px;gap:10px}
+.cropFrame{font-size:.85rem;margin:5px 0}
+dialog.cropDialog{width:min(92vw,820px);max-height:92dvh}
+.cropStage canvas{display:block;width:auto;height:auto;max-width:100%;max-height:55dvh;margin:auto;touch-action:none;cursor:crosshair;background:#eee}
+.cropDialog .row{margin-top:12px;align-items:center;gap:14px}
+#cropSize{font-size:.85rem}
+#retryCrop{flex:none}
+.receipt:has(#retryCrop:not([hidden])){flex-wrap:wrap}
+@media(min-width:841px){
+ .looks{align-items:start}
+ .portrait .looks:has(.lensOptions:not([hidden])) .lookPicker{display:flex;overflow:auto;scrollbar-width:thin}
+ .portrait .looks:has(.lensOptions:not([hidden])) .lookPicker button{min-width:62px}
+}

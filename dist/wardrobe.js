@@ -12,11 +12,16 @@ export const styles=ctx=>[
  }))
 ]
 export function thumbnail(item){
+ if(item.front)return '<img src="'+item.url+'" alt="" draggable="false">'
  if(item.asset)return '<img src="assets/frames/'+item.asset+'.webp" alt="" draggable="false">'
  const f=item.frame,line=points(f.radii||outline(f)).join(' ')
  return '<svg viewBox="-89 -37 178 74" aria-hidden="true">'+[-1,1].map(s=>'<polygon transform="translate('+s*(f.width/2+10)+' 0) scale('+s+' 1)" fill="#bdd2de42" stroke="#211d1c" stroke-width="3" points="'+line+'"/>').join('')+'<path d="M-11 -4 Q0 -11 11 -4" fill="none" stroke="#211d1c" stroke-width="3"/></svg>'
 }
 export async function loadStyle(item){
+ if(item.front){
+   const [T,{uploadModel}]=await Promise.all([import('./assets/three.js'),import('./upload-model.js')])
+   return {external:uploadModel(T,item)}
+ }
  if(item.frame)return item.frame
  const bytes=await fetch('assets/sienna.glb').then(r=>r.arrayBuffer())
  return {external:await readModel(bytes,true)}
@@ -59,6 +64,7 @@ export function wardrobe(view,ctx,items,start,d,reduced,signal){
  ro.observe(list)
  update()
  save.onclick=()=>{
+   if(items[current].front)return
    try{
      ctx.toggleStyle(items[current])
      update()
@@ -122,6 +128,7 @@ export function wardrobe(view,ctx,items,start,d,reduced,signal){
  },{signal})
  return {
    get sienna(){return current===0},
+   get item(){return items[current]},
    step(now){
      if(transition){
        const t=Math.min(1,Math.max(0,(now-transition.at)/360))

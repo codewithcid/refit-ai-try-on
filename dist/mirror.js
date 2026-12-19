@@ -4,6 +4,7 @@ import {facePose,smoothPose,displayPose} from './pose.js'
 import {checkPose} from './verify.js'
 import {startRun} from './trace.js'
 import {record} from './pilot.js'
+import {focus,illumination,canvas as sampler} from './optics.js'
 import {styles,wardrobe,heart,switcherMarkup} from './wardrobe.js'
 
 const mix=(a,b,t)=>a+(b-a)*t
@@ -12,9 +13,9 @@ const clamp=t=>Math.min(1,Math.max(0,t))
 
 // Keep the same WebGL canvas and mesh through the entire move. Capture the
 // current projection of the front of the frame before lifting it out of its card.
-export function openMirror(view,ctx,index,onClose){
+export function openMirror(view,ctx,index,onClose,options={}){
  const {T,renderer,canvas,camera,scene,restore}=view
- const items=styles(ctx),name=items[index].name
+ const items=options.items||styles(ctx),name=items[index].name
  let glasses=view.glasses
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const rect=canvas.getBoundingClientRect()
@@ -44,6 +45,11 @@ export function openMirror(view,ctx,index,onClose){
  <small>Visual preview only &nbsp; · &nbsp; Video stays on this device</small></div>`
  const find=s=>d.querySelector(s)
  const video=find('video'),status=find('.mirrorStatus'),range=find('input')
+ if(items[index].front){
+   range.min=78;range.max=122
+   range.value=String(items[index].fit.size)
+   find('output').textContent=range.value+'%'
+ }
  const controls=find('.mirrorControls'),compare=find('.compareView'),retry=find('.retryView')
  const abort=new AbortController(),events={signal:abort.signal}
  const picker=wardrobe(view,ctx,items,index,d,reduced,abort.signal)
@@ -53,6 +59,7 @@ export function openMirror(view,ctx,index,onClose){
  let run,frames,good,elapsed,slow,first,losses,hadLock
  let displayed=false,started=enter,attempt
  const timings=new Float32Array(300)
+ let sampledAt=-Infinity,swatch,detail,softness=0
  function summarise(reason){
    if(!run)return
    if(!displayed)record('Live AR',reason?'interrupted':'no lock',started)
@@ -84,6 +91,7 @@ export function openMirror(view,ctx,index,onClose){
    picker.dispose()
    renderer.toneMappingExposure=exposure
    restore()
+   d.style.removeProperty('--frame-softness')
    d.close();d.classList.remove('mirror','streaming','tracking')
    d.innerHTML=''
    onClose?.()
@@ -127,6 +135,21 @@ export function openMirror(view,ctx,index,onClose){
      if(!good)run.step('First verified pose',first,'Landmarks, scale and viewport checked')
      good++;hadLock=true
      pose=smoothPose(pose,sample,now-filteredAt)
+     if(now-sampledAt>320){
+       const vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(w/vw,h/vh)
+       const native={x:vw/2-(pose.x-w/2)/scale,y:vh/2+(pose.y-h/2)/scale,width:pose.width/scale}
+       if(glasses.userData.illuminate){
+         const light=illumination(video,native,swatch??=sampler(32,16))
+         if(video.dataset.mirrored==='true')light.bias*=-1
+         glasses.userData.illuminate(light)
+       }
+       const targetBlur=Math.min(1.8,pose.width*.004,focus(video,native,detail??=sampler(1,1))*scale*.65)
+       if(!softness||Math.abs(softness-targetBlur)>.18){
+         softness=softness?mix(softness,targetBlur,.35):targetBlur
+         d.style.setProperty('--frame-softness',softness.toFixed(2)+'px')
+       }
+       sampledAt=now
+     }
      seen=now
    }else if(hadLock&&now-seen>=320){losses++;hadLock=false}
    filteredAt=now
@@ -154,10 +177,16 @@ export function openMirror(view,ctx,index,onClose){
      const tooClose=tracked&&pose.width>w*.96
      if(detector)message(!tracked?'Centre your face in the camera':!onFace?'Aligning frame…':
        tooClose?'Move back slightly to see the whole frame':hidden?'Original view':'Live preview')
-     controls.hidden=strip.hidden=save.hidden=!onFace
+     controls.hidden=strip.hidden=!onFace
+     save.hidden=!onFace||!!picker.item.front
    }
-   const selected=picker.step(now)
+   const previousItem=picker.item,selected=picker.step(now)
    if(selected!==glasses){
+     if(previousItem.fit)previousItem.fit.size=Number(range.value)
+     if(picker.item.fit||previousItem.fit){
+       range.value=String(picker.item.fit?.size??100)
+       find('output').textContent=range.value+'%'
+     }
      glasses=selected
      anchor.z=picker.sienna?81*glasses.scale.x/1000:0
      frameWidth=picker.sienna?140*glasses.scale.x/1000:140
@@ -211,7 +240,6 @@ export function openMirror(view,ctx,index,onClose){
      // Avoid blocking the opening motion during the first WASM compilation.
      if(!reduced)await new Promise(resolve=>setTimeout(resolve,Math.max(0,enter+780-performance.now())))
      if(ended||failed)return
-     if(ended||failed)return
      const at=performance.now(),model=await loadDetector()
      if(!ended&&!failed){
        run.step('Face Landmarker',at,'Local model ready')
@@ -236,9 +264,10 @@ export function openMirror(view,ctx,index,onClose){
    const g=image.getContext('2d')
    if(video.dataset.mirrored==='true'){g.translate(image.width,0);g.scale(-1,1)}
    g.drawImage(video,0,0)
-   const current=items[+find('[data-style][aria-pressed=true]').dataset.style]
-   ctx.still={image,size:range.value,id:current.asset}
-   finish();location.hash='compare'
+   const current=picker.item
+   const capture={image,size:Number(range.value),id:current.front?current.key:current.asset}
+   if(options.capture){finish();options.capture(capture);return}
+   ctx.still=capture;finish();location.hash='compare'
  }
  retry.onclick=begin
  range.oninput=()=>{if(attempt)attempt.manual=true;find('output').textContent=range.value+'%'}

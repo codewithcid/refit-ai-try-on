@@ -3,3 +3,4 @@ export {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 export {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 export {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 export {LoadingManager} from 'three'
+export {CanvasTexture,SRGBColorSpace,PlaneGeometry,MeshBasicMaterial} from 'three'

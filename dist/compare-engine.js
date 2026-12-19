@@ -12,27 +12,7 @@ export function poseDecision(result,w,h,maxTurn=rules.yaw){
    return {code:'crop',message:'Leave space around the sides of your face.'}
  return {code:'ready',pose}
 }
-// Keep the colour of the rim while removing neutral studio whites.
-// Product shots need a straight view and a clean, light or transparent background.
-export function cutout({data,width:w,height:h}){
- let left=w,top=h,right=0,bottom=0,n=0
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const i=4*(y*w+x),low=Math.min(data[i],data[i+1],data[i+2])
-   data[i+3]*=Math.max(0,Math.min(1,(245-low)/51))
-   if(data[i+3]<85)continue
-   left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);n++
- }
- const width=right-left+1,height=bottom-top+1,density=n/(width*height)
- if(width<110||height<30||width/height<1.75||width/height>4.8||density<.025||density>.87)
-   throw Error('Use one front-facing frame on a clean white or transparent background. Crop away text and shadows.')
- const sides=[0,0,0]
- for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
-   if(data[(y*w+x)*4+3]>84)sides[Math.min(2,Math.floor((x-left)/width*3))]++
- }
- if(Math.min(...sides)<.035*n||Math.max(sides[0],sides[2])>2.6*Math.min(sides[0],sides[2]))
-   throw Error('Keep both rims and the bridge in view. Try a level product shot.')
- return {left,top,width,height}
-}
+export {cutout} from './frame-matte.js'
 export function setLimit(n){
  if(!Number.isInteger(n)||n<10||n>30)throw Error('Choose a head turn between 10° and 30°.')
  rules.yaw=n
