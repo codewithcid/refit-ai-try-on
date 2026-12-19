@@ -1,5 +1,6 @@
 import {icon,esc,media,stop,mirrorButton,previewMirror} from './ui.js'
 import {loadDetector} from './fit.js'
+import {warmTracker} from './tracker.js'
 import {facePose,smoothPose,displayPose} from './pose.js'
 import {checkPose} from './verify.js'
 import {startRun} from './trace.js'
@@ -218,6 +219,7 @@ export function openMirror(view,ctx,index,onClose,options={}){
    raf=requestAnimationFrame(draw)
  }
  async function begin(){
+   warmTracker().catch(()=>{})
    run=startRun('Live try-on')
    frames=good=elapsed=slow=losses=0;hadLock=false;first=null
    const began=started=performance.now()

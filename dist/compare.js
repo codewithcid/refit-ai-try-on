@@ -7,12 +7,9 @@ import {startRun} from './trace.js'
 import {loadStyle,styles} from './wardrobe.js'
 import {mountFrame,disposeFrame} from './viewer.js'
 import {openMirror} from './mirror.js'
+import {createTracker,warmTracker} from './tracker.js'
 let task
-async function landmarker(){
- const {FaceLandmarker,FilesetResolver}=await import('./vision/vision_bundle.mjs')
- return FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('./vision/wasm'),{baseOptions:{modelAssetPath:'./vision/face_landmarker.task'},runningMode:'IMAGE',numFaces:2,outputFacialTransformationMatrixes:true})
-}
-const prepare=()=>task??=landmarker().catch(e=>{task=null;throw e})
+const prepare=()=>task??=createTracker('IMAGE').catch(e=>{task=null;throw e})
 async function read(file){
  if(!file||!['image/png','image/webp','image/jpeg'].includes(file.type)||file.size>12*1024**2)
    throw Error('Use a JPEG, WebP or PNG under 12 MB.')
@@ -34,6 +31,7 @@ function extract(image,mode='auto'){
 }
 const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
 export function compare(ctx){
+ warmTracker().catch(()=>{})
  const $=s=>document.querySelector(s)
  const frameList=ctx.photoFrames
  const frames=[{id:'sienna',name:'Sienna',colour:'Honey tortoiseshell'},...frameList].map(f=>({...f,url:'assets/front/'+f.id+'.webp'}))
@@ -51,7 +49,7 @@ export function compare(ctx){
  show(`<div class="portrait"><div class="intro"><div><h1>Compare frames<em>.</em></h1><p>Two styles, one photo. Tap either look to change its frame.</p></div></div>
  <input type="file" id="selfie" accept="image/png,image/webp,image/jpeg" hidden>
  <input type="file" id="product" accept="image/png,image/webp,image/jpeg" hidden>
- <div class="photoStart"><img src="assets/duet.png" alt="Two eyewear looks"><div><div class="micro">Photo try-on</div><h2>Find your pair.</h2>
+ <div class="photoStart"><img src="assets/duet.webp" alt="Two eyewear looks"><div><div class="micro">Photo try-on</div><h2>Find your pair.</h2>
  <p>Choose a bright, front-facing photo of yourself without glasses. Keep both eyes visible.</p>
  <div class="row"><button class="primary" id="chooseFace">${icon('upload',18)} Choose a photo</button>
  <button class="outline" id="frameFirst">${icon('glasses',18)} Start with a frame</button></div>

@@ -2,13 +2,10 @@ import {measure,markers,assess,quantile} from './engine.js'
 import {startRun} from './trace.js'
 import {checkFit} from './verify.js'
 import {$,icon,btn,intro,media,stop,sourceTag,activate,error,show,cameraError,mirrorButton,previewMirror} from './ui.js'
+import {createTracker} from './tracker.js'
 let detector
-async function createDetector(){
-   const {FaceLandmarker,FilesetResolver}=await import('./vision/vision_bundle.mjs')
-   return FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('./vision/wasm'),{baseOptions:{modelAssetPath:'./vision/face_landmarker.task'},runningMode:'VIDEO',numFaces:1,outputFacialTransformationMatrixes:true})
-}
 export function loadDetector(){
- return detector??=createDetector().catch(e=>{detector=null;throw e})
+ return detector??=createTracker('VIDEO').catch(e=>{detector=null;throw e})
 }
 const title=intro('FitCheck','Measure how the frame moves relative to the face.')
 const info='<p class="small">Experimental screening only. Confirm the fit with the wearer.</p>'
