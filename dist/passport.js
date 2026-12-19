@@ -3,6 +3,7 @@ import {styles,loadStyle,thumbnail,heart} from './wardrobe.js'
 import {openMirror} from './mirror.js'
 import {mountFrame,disposeFrame} from './viewer.js'
 import {stamp,glyph,chip,flight,securityLines} from './insignia.js'
+import {openVisit,storedProfile} from './visit.js'
 
 const arrow=glyph('arrow',19)
 const services=[
@@ -20,7 +21,8 @@ export function passport(ctx){
    <picture><source media="(max-width: 680px)" srcset="assets/pass-mobile.png"><img src="assets/pass-cover.png" alt="Navy RE:FIT passport with a gold glasses emblem, a ticket and tortoiseshell frames" fetchpriority="high"></picture>
    <div class="passCover"><div class="edition">${chip} Personal collection</div>
    <h1>Eyewear<br><i>Passport</i>${flight}</h1>
-   <p>Collect stamps for your favourite frames, fit reports and lens matches.</p>
+   <p>Save your favourites and bring your shortlist to the store with one QR code.</p>
+   <button class="visitLaunch" aria-haspopup="dialog">${glyph('all',18)} <span id="visitCaption"></span> ${arrow}</button>
    <button class="passLaunch quickTry"><span class="passSource"></span>${glyph('camera')} Live try-on ${arrow}</button></div>
  </section>
  <section class="journal" aria-label="Your collection">
@@ -30,6 +32,14 @@ export function passport(ctx){
  </section>`)
  document.body.classList.add('bookPage')
  const hero=$('.passHero'),banner=hero.querySelector('img')
+ const refreshVisit=()=>{
+   const p=storedProfile(ctx)
+   $('#visitCaption').textContent=p?(p.expires>Date.now()?'Show store pass':'Refresh store pass'):'Create store pass'
+   if(p?.nickname)hero.querySelector('.edition').lastChild.textContent=' '+p.nickname+' · Personal collection'
+   else hero.querySelector('.edition').lastChild.textContent=' Personal collection'
+ }
+ refreshVisit()
+ $('.visitLaunch').onclick=()=>openVisit(ctx,null,refreshVisit)
  function sync(){
    if(!reduced)banner.style.translate='0 '+Math.min(scrollY,hero.offsetHeight)*.12+'px'
  }

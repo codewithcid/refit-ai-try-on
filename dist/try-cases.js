@@ -61,7 +61,8 @@ export function decision(tests,rows,rate){
  return 'Pilot candidate · confirm actual costs'
 }
 export function business({volume,baseline,target,margin,fee,review,minutes,wage}){
- const value=(target-baseline)/100*margin
- const unit=fee+review/100*minutes*wage/60
- return {value,unit,net:(value-unit)*volume,breakEven:margin?100*unit/margin:null}
+ const decimal=n=>Number(n.toFixed(10))
+ const value=decimal((target-baseline)/100*margin)
+ const unit=decimal(fee+review/100*minutes*wage/60)
+ return {value,unit,net:decimal((value-unit)*volume),breakEven:margin?decimal(100*unit/margin):null}
 }

@@ -85,3 +85,48 @@ dialog.cropDialog{width:min(92vw,820px);max-height:92dvh}
  .portrait .looks:has(.lensOptions:not([hidden])) .lookPicker{display:flex;overflow:auto;scrollbar-width:thin}
  .portrait .looks:has(.lensOptions:not([hidden])) .lookPicker button{min-width:62px}
 }
+
+/* A single matched crop, with the controls outside the portrait. */
+.portrait .intro:has(.backToPicks){flex-wrap:wrap;align-items:center}
+.portrait .backToPicks{font-weight:550;min-height:42px}
+@media(max-width:740px){
+ .portrait .intro:has(.backToPicks){align-items:start;gap:10px;margin-block:18px 22px}
+ .portrait .backToPicks{font-size:.86rem;min-height:38px;padding:0 13px}
+}
+.look strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.look b{flex:none}
+#switchView{grid-column:1/-1;background:#152938;color:#fff;border-radius:5px;min-height:48px;font-weight:550;font-size:.98rem}
+#switchView:hover{background:#244357}
+#switchView svg{color:#d8b993}
+dialog.flipPortraits{width:min(94vw,calc(100dvh - 128px),920px);max-width:96vw;max-height:96dvh;padding:0;border:0;background:#fffdf8;overflow:hidden;box-shadow:0 20px 80px #0003}
+dialog.flipPortraits::backdrop{background:#0b1723bc;backdrop-filter:blur(12px)}
+#flipStage{display:block;position:relative;width:100%;touch-action:pan-y pinch-zoom;cursor:pointer;user-select:none;background:#efebe5}
+#flipStage:active{transform:none}
+#flipStage:focus-visible{outline-offset:-5px}
+#flipStage canvas{display:block;width:100%;height:auto;max-height:none}
+#closeFlip,#flipLabel{position:absolute;top:14px;background:#101c28c9;backdrop-filter:blur(14px);color:white;border-radius:45px;display:flex;align-items:center;height:42px}
+#closeFlip{right:14px;width:42px}
+#flipLabel{left:14px;max-width:calc(100% - 86px);display:block;line-height:42px;font-size:.9rem;padding:0 17px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.flipDock{padding:12px 14px 10px}
+.flipChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));isolation:isolate;position:relative;background:#efece6;border-radius:6px;padding:4px}
+.flipChoices:before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);background:#152938;border-radius:4px;z-index:-1;transform:translateX(calc(100% * var(--look)));transition:transform .24s var(--ease)}
+.flipChoices button{height:44px;min-width:0;padding:0 8px;gap:8px;font-weight:560;color:#243442}
+.flipChoices button[aria-pressed=true]{color:white}
+.flipChoices b{width:23px;height:23px;flex:none;display:grid;place-items:center;font-size:.76rem;line-height:1;border-radius:50%;background:#dcd7ce}
+.flipChoices button[aria-pressed=true] b{color:#172736;background:#ebcda7}
+.flipChoices span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#flipHint{text-align:center;font-size:.79rem;color:#5d5a55;margin:8px 0 0}
+#flipHint span:first-child{display:none}
+@media(pointer:coarse),(max-width:620px){
+ #flipHint span:first-child{display:block}
+ #flipHint span:last-child{display:none}
+ .flipDock{padding-inline:7px}
+ .flipChoices button{font-size:.83rem;padding-inline:5px;gap:4px}
+}
+@media(max-height:505px){
+ dialog.flipPortraits{width:min(96vw,calc(100dvh - 85px))}
+ #flipHint{display:none}
+ .flipDock{padding:6px}
+ .flipChoices button{font-size:.8rem;gap:4px;padding-inline:2px}
+}
+@media(prefers-reduced-motion:reduce){.flipChoices:before,dialog.flipPortraits[open],.flipChoices button{transition:none;animation:none}}

@@ -5,6 +5,7 @@ import {hasDetails,detail,detailedItems} from './detail.js'
 import {record} from './pilot.js'
 import {fileCase} from './review-input.js'
 import {read} from './try-render.js'
+import {openVisit} from './visit.js'
 
 const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
 const save=(blob,name)=>{
@@ -23,14 +24,14 @@ export function picks(ctx){
  warmTracker().catch(()=>{})
  const state=ctx.collection??={}
  const $=s=>document.querySelector(s)
- const builtins=[{id:'sienna',name:'Sienna'},...ctx.photoFrames].slice(0,10).map(f=>({name:f.name,url:'assets/front/'+f.id+'.webp'}))
+ const builtins=[{id:'sienna',name:'Sienna'},...ctx.photoFrames].slice(0,10).map(f=>({ref:f.id,name:f.name,url:'assets/front/'+f.id+'.webp'}))
  let closed=false,busy=false,swap=-1
  state.items??=builtins.map(t=>({...t}));state.chosen??=[]
  ctx.cleanup=()=>{closed=true}
  show(`<div class="edit">
   <div class="intro"><div><div class="micro">The fitting room</div><h1>Your picks<em>.</em></h1>
   <p>One portrait. Up to ten frames. Shortlist two to see them side by side.</p></div>
-  <a href="#compare" class="under">Two-frame view →</a></div>
+  <div class="pickPaths"><a href="#compare" class="under">Two-frame view →</a><a href="#pilot" class="under">Evaluation →</a></div></div>
   <input id="pickSelfie" type="file" accept="image/jpeg,image/webp,image/png" hidden>
   <input id="pickProducts" type="file" accept="image/jpeg,image/webp,image/png" multiple hidden>
   <input id="pickZip" type="file" accept=".zip" hidden>
@@ -46,6 +47,7 @@ export function picks(ctx){
   <section id="sheet" aria-label="Frame previews"></section>
   <div class="editFoot"><div><strong id="shortCount">Select two looks</strong><small>Processed on this device · Fit is estimated</small></div>
   <button id="savePicks" class="outline" disabled>${icon('download',17)} Save all</button>
+  <button class="outline" id="shortPass" aria-haspopup="dialog" hidden>Take to store</button>
   <button id="comparePicks" class="primary" disabled>Compare pair →</button></div>
  </div>`)
  const notice=msg=>{if(!closed)$('#editNotice').textContent=msg}
@@ -54,6 +56,8 @@ export function picks(ctx){
  function sync(){
    if(closed)return
    const chosen=state.chosen
+   $('#shortPass').hidden=!chosen.length
+   $('#shortPass').disabled=busy
    $('#comparePicks').disabled=busy||chosen.length!==2
    $('#savePicks').disabled=busy||!ready().length
    $('#shortCount').textContent=chosen.length?chosen.length+' of 2 selected':'Select two looks'
@@ -252,6 +256,7 @@ export function picks(ctx){
    document.querySelector('#choosePortrait').focus({preventScroll:true})
  }
  $('#useStudio').onclick=()=>{state.items=builtins.map(t=>({...t}));discard();layout();if(state.source)run()}
+ $('#shortPass').onclick=()=>openVisit(ctx,state.chosen.map(i=>state.items[i].ref||''))
  $('#comparePicks').onclick=async()=>{
    if(state.chosen.length!==2)return
    const list=ready(),indices=state.chosen.map(i=>list.indexOf(state.items[i]))
@@ -260,7 +265,7 @@ export function picks(ctx){
      const items=[]
      for(const t of list){
        const input=t.file?await read(t.file):null
-       items.push({name:t.name,rim:t.rim,input,photo:input,fit:t.fit,mode:'auto'})
+       items.push({name:t.name,rim:t.rim,input,photo:input,fit:t.fit,mode:'auto',ref:t.ref||''})
      }
      if(closed)return
      ctx.pair={source:state.source,pose:state.pose,items,indices,review:state.review}
@@ -362,6 +367,7 @@ export function picks(ctx){
      const hd=!!$('#useDetail')?.checked
      const items=products([...chosen])
      for(const item of items){
+       if(/^[1-9]\d{3,8}\.jpg$/i.test(item.file.name))item.ref='p'+item.file.name.slice(0,-4)
        const same=state.items.find(t=>(t.preview??t.file)===item.file)
        if(same)item.width=same.width
      }

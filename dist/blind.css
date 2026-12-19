@@ -1,0 +1,64 @@
+.rfBlind{--inkBlind:#132d35;--lineBlind:#d8d6cf;color:var(--inkBlind)}
+.rfBlind .blindSetup{background:white;border:1px solid var(--lineBlind);padding:clamp(16px,3vw,34px);margin:16px 0 22px;border-radius:7px}
+.rfBlind .blindKicker{font-size:.72rem;font-weight:650;line-height:1.4;letter-spacing:.14em;color:#815d34;text-transform:uppercase}
+.rfBlind h2{font:470 clamp(1.95rem,3.1vw,2.7rem)/1.04 Newsreader,Georgia,serif;letter-spacing:-.045em;margin:12px 0 0;outline:none;scroll-margin-top:120px}
+.rfBlind p{font-size:.96rem;line-height:1.48;color:#4e5453;margin:9px 0 17px}
+.rfBlind .blindNote,.rfBlind .blindStats{font-size:.84rem;line-height:1.55;margin:12px 0;color:#515756}
+.rfBlind .blindPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.4vw,16px)}
+.rfBlind .blindUpload{width:100%;padding:15px;display:grid;grid-template-columns:auto 1fr;gap:5px 16px;justify-items:start;align-items:end;text-align:left;background:#faf9f6;border:1px dashed #aea99c;border-radius:6px;font-size:1rem}
+.rfBlind .blindUpload:hover{background:#f4f0e9;border-color:var(--inkBlind)}
+.rfBlind .blindUpload>span:last-child{font-size:.84rem;text-decoration:underline;text-underline-offset:3px;align-self:start;font-weight:500}
+.rfBlind .blindSample{grid-row:span 2;width:88px;height:88px;display:grid;place-items:center;font-size:1.8rem;font-weight:400;background:#eeeae2;border-radius:4px;overflow:hidden}
+.rfBlind .blindSample canvas{width:100%;height:100%;max-height:none}
+.rfBlind .blindCheck{display:flex;gap:10px;align-items:flex-start;margin:16px 0 20px;color:var(--inkBlind);font-size:.92rem;line-height:1.4;cursor:pointer}
+.rfBlind .blindCheck input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--inkBlind)}
+.rfBlind .blindError:not(:empty){color:#8b301e;padding:10px 13px;background:#fceee6;font-size:.9rem}
+.rfBlind .blindActions,.rfBlind .blindTools,.rfBlind .blindZoom{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.rfBlind .blindMain,.rfBlind .blindLink,.rfBlind .blindZoom button{font-size:.91rem;min-height:44px;font-weight:600}
+.rfBlind .blindMain{background:var(--inkBlind);color:white;padding:10px 22px;border-radius:4px}
+.rfBlind .blindMain:not(:disabled):hover{background:#254e57}
+.rfBlind .blindLink,.rfBlind .blindZoom button{text-decoration:underline;text-underline-offset:4px}
+.rfBlind .blindStats{border-top:1px solid var(--lineBlind);padding-top:15px;margin:18px 0 0}
+.rfBlind .blindStats summary{color:var(--inkBlind);font-weight:600;cursor:pointer}
+.rfBlind .blindStats p{font-size:.86rem;margin:8px 0 0}
+.rfBlind.blindStage[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;background:#faf9f6;border:0;border-radius:0;margin:0;padding:clamp(14px,2vw,24px);animation:none;display:flex}
+.rfBlind.blindStage::backdrop{background:#faf9f6}
+.rfBlind .blindWelcome{width:min(100%,520px);margin:auto}
+.rfBlind .blindWelcome p{margin:15px 0 25px}
+.rfBlind .blindReview{margin:auto;max-width:100%;width:min(100%,max(700px,98dvh));text-align:center}
+.rfBlind .blindTools{justify-content:space-between}
+.rfBlind .blindTools .blindLink{font-size:.82rem;color:#4e5453}
+.rfBlind .blindReview h2{margin:0}
+.rfBlind .blindReview .blindPair{width:min(100%,max(460px,calc(200dvh - 820px)));margin:0 auto;gap:clamp(7px,1.2vw,14px)}
+.rfBlind figure{position:relative;overflow:hidden;min-width:0;margin:0;background:#edeae4;border-radius:5px}
+.rfBlind figure canvas{width:100%;height:auto;display:block;max-height:none}
+.rfBlind figcaption{position:absolute;top:10px;left:10px;background:#10282cef;color:white;border-radius:3px;padding:5px 10px;line-height:1.3;font-size:.95rem;font-weight:600}
+.rfBlind .blindZoom{justify-content:center}
+.rfBlind .blindZoom button{font-size:.85rem}
+.rfBlind .blindZoom button[aria-pressed=true]{color:#815d34;text-decoration-thickness:3px}
+.rfBlind fieldset{margin:0;padding:0;border:0;min-width:0}
+.rfBlind legend,.rfBlind .blindOptions input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.rfBlind .blindOptions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.rfBlind .blindOptions label{display:block;cursor:pointer;margin:0;flex:1 1 auto}
+.rfBlind .blindOptions span{display:grid;place-items:center;min-height:46px;padding:8px 12px;border:1px solid #bbb8af;background:white;border-radius:4px;font-size:.93rem;font-weight:600}
+.rfBlind .blindOptions input:checked+span{background:var(--inkBlind);color:white;border-color:var(--inkBlind)}
+.rfBlind .blindOptions input:focus-visible+span,.rfBlind button:focus-visible{outline:3px solid #97651c;outline-offset:3px}
+.rfBlind .blindOptions label:hover span{border-color:var(--inkBlind)}
+.rfBlind .blindReview .blindMain{margin:auto}
+.rfBlind .blindReview .blindActions{justify-content:center}
+.rfBlind .blindReview .blindActions .blindMain{margin:0}
+.rfBlind .blindReview [role=status]{font-weight:650;color:var(--inkBlind);outline:none}
+@media(max-width:680px){
+ .rfBlind .blindUpload{display:flex;flex-direction:column;align-items:center;padding:10px 4px;font-size:.87rem;text-align:center}
+ .rfBlind .blindUpload>span:last-child{align-self:center;font-size:.78rem}
+ .rfBlind .blindSample{width:min(100%,95px);height:auto;aspect-ratio:1}
+ .rfBlind .blindTools{gap:4px;margin-bottom:10px}
+ .rfBlind .blindKicker,.rfBlind .blindTools .blindLink{font-size:.73rem;letter-spacing:.04em}
+ .rfBlind .blindReview p{font-size:.88rem;margin:10px 0 15px}
+ .rfBlind .blindReview .blindNote{font-size:.81rem}
+ .rfBlind .blindOptions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .rfBlind .blindOptions label{grid-column:span 2}
+ .rfBlind .blindOptions label:nth-last-child(-n+2){grid-column:span 3}
+ .rfBlind .blindOptions span{font-size:.88rem;padding:8px 2px}
+ .rfBlind figcaption{top:5px;left:5px;font-size:.74rem;padding:4px 7px}
+}

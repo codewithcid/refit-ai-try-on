@@ -9,7 +9,25 @@ import {loadStyle,styles} from './wardrobe.js'
 import {mountFrame,disposeFrame} from './viewer.js'
 import {openMirror} from './mirror.js'
 import {warmTracker} from './tracker.js'
+import {openVisit} from './visit.js'
+import {flipPortraits} from './flip-portraits.js'
 const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+// The history entry carries only a number. The portrait remains owned by
+// Picks in this tab. Replacing the photo, clearing the list or rendering
+// a new batch invalidates the saved comparison, even for identical names.
+let nextEntry=0
+const previous=new WeakMap()
+function resumePair(collection){
+ const source=collection?.source
+ const prior=previous.get(source)
+ if(!prior||history.state?.refitCompare!==prior.entry)return
+ previous.delete(source)
+ if(prior.chosen.length!==collection.chosen.length||
+    !prior.chosen.every((i,j)=>collection.chosen[j]===i)||
+    prior.batch.length!==collection.items.length||
+    !prior.batch.every((ref,i)=>ref?ref.has(collection.items[i].output):!collection.items[i].output))return
+ return prior
+}
 export function compare(ctx){
  warmTracker().catch(()=>{})
  const $=s=>document.querySelector(s)
@@ -17,18 +35,35 @@ export function compare(ctx){
  const frames=[{id:'sienna',name:'Sienna',colour:'Honey tortoiseshell'},...frameList].map(f=>({...f,url:'assets/front/'+f.id+'.webp'}))
  let incoming=ctx.still;ctx.still=null
  const handoff=ctx.pair;ctx.pair=null
- let review=handoff?.review
+ const prior=!incoming&&!handoff?resumePair(ctx.collection):null
+ let entry=prior?.entry,review=handoff?.review??prior?.review
+ if(handoff){
+   try{
+     entry=++nextEntry
+     history.replaceState({...history.state,refitCompare:entry},'')
+   }catch{entry=null}
+ }
  const studioCount=frames.length
  const initial=Math.max(0,frames.findIndex(f=>f.id===incoming?.id))
  let selected=[initial,initial===2?0:2],active=1,source,pose,closed=false,ticket=0,original=false,last,manual=false
  const cache=new Map()
- const adjustments=new Map()
+ const adjustments=prior?.adjustments??new Map()
  const fit=i=>{
    if(!adjustments.has(i))adjustments.set(i,defaults())
    return adjustments.get(i)
  }
- let closeMirror,dispose
- ctx.cleanup=()=>{closed=true;ticket++;closeMirror?.();dispose?.();source=pose=null;cache.clear()}
+ let closeMirror,dispose,closeFlip,outputs,bare
+ ctx.cleanup=()=>{
+   const collection=ctx.collection
+   if(!closed&&entry&&location.hash==='#picks'&&outputs&&collection?.source===source&&
+      collection.chosen?.length===2&&!$('#switchView').disabled){
+     previous.set(source,{entry,review,last,manual,selected,active,adjustments,original,
+       extras:frames.slice(studioCount),chosen:collection.chosen.slice(),
+       batch:collection.items.map(item=>item.output?new WeakSet([item.output]):null)})
+   }
+   closed=true;ticket++;closeFlip?.();closeMirror?.();dispose?.()
+   source=pose=outputs=bare=null;cache.clear()
+ }
  show(`<div class="portrait"><div class="intro"><div><h1>Compare frames<em>.</em></h1><p>Two styles, one photo. Tap either look to change its frame.</p></div></div>
  <input type="file" id="selfie" accept="image/png,image/webp,image/jpeg" hidden>
  <input type="file" id="product" accept="image/png,image/webp,image/jpeg" multiple hidden>
@@ -44,7 +79,11 @@ export function compare(ctx){
  <p class="small">Processed in this tab. Photos stay on your device.</p>
  <a href="#studio">Prefer live AR? Open Studio →</a></div></div>
  <div class="looks" hidden>
- <div class="portraits">${['A','B'].map((label,i)=>`<button class="look" id="look${i}"><div class="portraitSlot"></div><span><b>${label}</b> <strong></strong></span></button>`).join('')}</div>
+ <div class="portraits">${['A','B'].map((label,i)=>`<button class="look" id="look${i}"><div class="portraitSlot"></div><span><b>${label}</b> <strong></strong></span></button>`).join('')}
+ <button id="switchView" aria-haspopup="dialog" disabled>
+ <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>
+ Flip between looks</button>
+ <button id="pairPass" class="pairPass" aria-haspopup="dialog" disabled>${icon('book-user',20)} Take to store</button></div>
  <div class="compareSide"><div class="micro" id="editing"></div><h2 id="frameTitle"></h2>
  <div class="lookPicker"></div>
  <button class="outline" id="chooseFrame">${icon('upload',17)} Use a frame image</button>
@@ -101,20 +140,41 @@ export function compare(ctx){
    }
    return cache.get(f.id)
  }
- async function paint(next,kind,started=performance.now(),run=startRun('Photo · '+kind)){
+ function plain(){
+   return bare??=render(source,pose,null,null,true)
+ }
+ function display(){
+   outputs.forEach((c,i)=>{
+     const slot=$('#look'+i+' .portraitSlot')
+     if(!original)return slot.replaceChildren(c)
+     const copy=canvas(c.width,c.height)
+     copy.getContext('2d').drawImage(plain(),0,0)
+     slot.replaceChildren(copy)
+   })
+   $('#bare').textContent=original?'Show frames':'Original'
+   $('#saveSingle').disabled=$('#downloadLook').disabled=original
+ }
+ $('#pairPass').onclick=()=>openVisit(ctx,selected.map(i=>frames[i].ref??(i<studioCount?frames[i].id:'')))
+ $('#switchView').onclick=()=>{
+   if(!outputs||!pose)return
+   closeFlip=flipPortraits([...outputs,plain()],selected.map(i=>frames[i].name),active,original,i=>{
+     if(closed)return
+     active=i;tabs()
+   },()=>{closeFlip=null})
+ }
+ async function paint(next,kind,started=performance.now(),run=kind?startRun('Photo · '+kind):null){
    const token=++ticket,at=performance.now()
    if(!pose)return
-   $('#saveSingle').disabled=$('#enlarge').disabled=$('#downloadLook').disabled=true
+   $('#pairPass').disabled=$('#switchView').disabled=$('#saveSingle').disabled=$('#enlarge').disabled=$('#downloadLook').disabled=true
    if(kind){original=false;$('#bare').textContent='Original'}
    try{
      const rims=await Promise.all(next.map(i=>load(frames[i])))
      if(closed||token!==ticket)return
-     const outputs=rims.map((rim,i)=>render(source,pose,rim,fit(next[i]),original))
+     outputs=rims.map((rim,i)=>render(source,pose,rim,fit(next[i])))
      selected=next
-     outputs.forEach((c,i)=>$('#look'+i+' .portraitSlot').replaceChildren(c))
+     display()
      tabs();$('.photoStart').hidden=true;$('.looks').hidden=false
-     $('#saveSingle').disabled=$('#downloadLook').disabled=original
-     $('#enlarge').disabled=false
+     $('#pairPass').disabled=$('#switchView').disabled=$('#enlarge').disabled=false
      if(!kind)return
      await tick();await tick()
      if(closed||token!==ticket)return
@@ -124,8 +184,9 @@ export function compare(ctx){
      say(receipt(last))
    }catch{
      if(closed||token!==ticket)return
-     run.step('Render',at,'Frame unavailable','blocked');run.finish('Retry')
-     record(kind,'render',started,review);say('A frame could not load. Try another or reload.')
+     run?.step('Render',at,'Frame unavailable','blocked');run?.finish('Retry')
+     if(kind)record(kind,'render',started,review)
+     say('A frame could not load. Try another or reload.')
    }
  }
  async function portrait(input,captured=false){
@@ -134,7 +195,7 @@ export function compare(ctx){
    if(closed||token!==ticket)return
    review=caseInfo
    $('.looks').hidden=true;$('.photoStart').hidden=false
-   source=pose=null;last=null;manual=false
+   source=pose=bare=outputs=null;last=null;manual=false
    if(!captured)adjustments.clear()
    const capturedIndex=frames.findIndex(f=>f.id===incoming?.id)
    if(incoming&&captured&&capturedIndex>=0)fit(capturedIndex).size=Number(incoming.size)
@@ -328,7 +389,7 @@ export function compare(ctx){
  }
  $('#saveSingle').onclick=()=>single(true)
  $('#enlarge').onclick=()=>single(false)
- $('#bare').onclick=()=>{original=!original;$('#bare').textContent=original?'Show frames':'Original';paint(selected,null)}
+ $('#bare').onclick=()=>{if(outputs){original=!original;display()}}
  $('#downloadLook').onclick=()=>{
    if(!pose||original||!source)return
    const c=canvas(1840,1010),g=c.getContext('2d')
@@ -339,7 +400,21 @@ export function compare(ctx){
    if(last)last.saved=true
    say('Comparison exported to your device.')
  }
- if(handoff){
+ if(handoff||prior){
+   const back=$('#toPicks')
+   $('.picksLink').hidden=true
+   back.textContent='← Back to my picks'
+   back.classList.add('backToPicks')
+   $('.portrait .intro').append(back)
+ }
+ if(prior){
+   source=ctx.collection.source;pose=ctx.collection.pose
+   frames.push(...prior.extras)
+   ;({selected,active,manual,last,original}=prior)
+   picker()
+   paint(selected,null)
+   say(last?receipt(last):'Comparison restored.')
+ }else if(handoff){
    source=handoff.source;pose=handoff.pose
    for(const item of handoff.items){
      const idx=frames.length

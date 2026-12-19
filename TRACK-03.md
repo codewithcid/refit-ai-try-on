@@ -1,32 +1,34 @@
 # RE:FIT • AI Try-On | Product and evaluation brief
 
 **Track 03 · AI PM · solo**
-[Compare on a portrait](https://refit-vision-hack.vercel.app/#compare) · [Open evaluation](https://refit-vision-hack.vercel.app/#pilot) · [Open live AR](https://refit-vision-hack.vercel.app/)
+[Try ten frames](https://refit-vision-hack.vercel.app/#picks) · [Open evaluation](https://refit-vision-hack.vercel.app/#pilot) · [Passport](https://refit-vision-hack.vercel.app/#passport) · [One-command start](README.md#one-command-start)
+
+**Solo contribution** — I defined the customer decision, built the try-on, recovery and store handoff with AI coding assistance, and set the evaluation and rollout criteria.
 
 ## Customer decision
 
 Start at [Your picks](https://refit-vision-hack.vercel.app/#picks). The shopper arrives with up to ten product suggestions. They want to check each on their own face, reduce the list to two and decide which looks worth trying in person. Preselection is upstream of this experience.
 
-An online shopper has narrowed their choice to two frames. They want to see how the shapes sit around their eyes and brows, pick one, or take both options to a store. Switching between images captured at different angles makes it hard to tell whether a change comes from the frame or the pose. **That last sentence is the hypothesis to test.**
+**Hypothesis** — A shopper switching between photographs can mistake a change of pose for a change in fit. Holding the portrait still while switching frames could help them choose. The [GrowthX Builder Handbook](https://growthx.club/docs/visionhack-builder-handbook#cover) names **try-on to add-to-cart** as the Track 03 metric. Measure the share of eligible assigned try-on sessions adding at least one shortlisted frame to cart. Include failed and abandoned attempts in the denominator.
 
 Lenskart's [FY26 annual report, omnichannel section](https://nsearchives.nseindia.com/corporate/LENSKART_24072026195947_SE_Intimation_AGM_Notice_Annual_Report_Non-Email_signed.pdf#page=46) describes shoppers browsing, using 3D try-on, consulting reviews and shortlisting frames. The [Q4 FY26 shareholder letter](https://assets.lenskart.com/documents/2026/05/20/ShareholderResult-Q4-2026.pdf#page=8) reports that digital channels influenced about half of India revenue in FY26. These sources establish channel relevance. They provide no estimate of comparison friction or RE:FIT's conversion lift.
 
 | Stage | Baseline to observe | RE:FIT intervention | Evidence to collect |
 | --- | --- | --- | --- |
 | Pick two candidates | View ten products separately, try styles and remember a favourite | Fit ten products to one portrait and shortlist two | Count attempts, rejected inputs, completed sets and time to shortlist |
-| Compare | Switch between previews or use screenshots | Pin the same pose, crop and scale in both columns | Time to a choice, retakes, alignment corrections |
-| Decide | Ask a friend or store staff | Save a labelled comparison locally | Choice made and whether exported |
+| Compare | Switch between previews or use screenshots | Flip between two looks and the original on one fixed portrait | Time to a choice, retakes, alignment corrections |
+| Decide | Ask a friend or store staff | Save a labelled comparison or bring a ranked shortlist to the store by QR | Choice, export, cart addition and whether staff locate the right products |
 | Check physical fit | Visit an optician | Leave physical and prescription checks with staff | No automated clinical or purchase action |
 
 **Field protocol.** With permission, observe at least five people making a real two-frame decision. Ask “Can you show me how you would choose between these?” Avoid naming the hypothesised problem first. Alternate which workflow goes first. Use equally difficult pairs, stop timing at a decision or timeout, and record unresolved cases separately. In Evaluation enter the two measured times, main obstacle and whether the person picked a pair. Export before reloading. Report sample size, paired differences and counts, including negative outcomes. The form starts empty. No interviews, tickets or customer results have been invented.
 
 ## Build contract
 
-A successful photo attempt produces two labelled views of the same person. The wearer can inspect the original, swap either frame, adjust height, size, lateral position and tilt and export a PNG. The wearer judges realism. Face Landmarker estimates placement locally. The original face pixels form the base of both views. The photo path projects the front of the frame over the portrait. Live AR supports prepared meshes and curved, textured fronts with estimated arms.
+Each successful product yields a preview. The shopper can shortlist two, compare side by side or flip between the same crops using A, B and O for original. The wearer judges realism and can adjust placement or export a PNG. Face Landmarker estimates pose locally. The photo path projects a frame onto the original portrait. Live AR supports prepared meshes and curved, textured fronts with estimated arms.
 
 | Input → action | Policy and output | Failure or human action | Verification |
 | --- | --- | --- | --- |
-| JPEG, PNG or WebP up to 12 MB → decode | Local only. Bound long edge to 1,600 px | Reject unreadable images. Ask for a new file | Browser invalid-file test |
+| Your picks → decode | JPEG, PNG or WebP up to 12 MiB, 50 megapixels and 16,384 px per side. Bound working long edge to 1,600 px | Reject unreadable images. Ask for a new file | [Collection tests](tests/collection.test.mjs) |
 | Portrait → landmarks | Screen for a single detected face, enough scale, uncropped anchor and acceptable pose | Retake when uncertain. Comparison defaults to 20° yaw. Your picks allows 32° with temple projection and can retry a missing face in an upper crop. Live AR follows one face | Cases 1–13 in [try-cases.js](dist/try-cases.js) and practice images |
 | One portrait → ten products | Render in sequence using shared landmarks. Keep per-product status, allow replacements, shortlist two or export successful PNGs | Supply one product image per distinct ID. Review every result, especially existing spectacles, mirrored rims or hair crossing temples | [Shortlist and export test](tools/verify-picks.mjs) |
 | Width → size | Use a measured full width, or an approximate five-band preset. With known PD, scale from the detected iris span. Otherwise use a 136 mm reference. Visual adjustment range is 78–122% | Width defaults to the face estimate. A preset is illustrative. Confirm dimensions before ordering | [Size tests](tests/collection.test.mjs) |
@@ -35,19 +37,38 @@ A successful photo attempt produces two labelled views of the same person. The w
 | Pose + styles → compare | Render the same crop twice. Keep raw photo pixels local. No beauty filter | User checks identity, occlusion, frame fidelity and alignment. Retry or adjust | [Portrait browser test](tools/verify-portrait.mjs) plus human review |
 | Camera → comparison | User taps Compare. Release the stream and process the still locally | Keep only a single wearer in view. Retry with a portrait after denial | [Simulated camera test](tools/verify-demo.mjs) |
 | Comparison → PNG | Export only after explicit click. No background saving or sharing | User decides where to share it. Original mode disables export | Browser download assertion |
+| Shortlist → Passport | On request encode one or two ordered frame references, visit goal, fit preference, budget and seven-day expiry | Shopper reviews the selection. Staff verify references, availability and fit | [Visit form](dist/visit.js), [link validation](dist/store-pass.js) and [staff workflow](dist/store.js) |
 | Preview → purchase or clinical decision | No automatic purchase, payment, Rx or fit approval at any value | Refer to an optician for fit and prescription concerns | [Checks](https://refit-vision-hack.vercel.app/#checks) rejects unsupported actions |
 
 Technical handoff from detector to renderer is `{code, pose?: {x, y, width, yaw, pitch, roll}}`. The first three pose fields are image pixels, rotations are radians. The review record contains attempt number, source, outcome code, elapsed ms, reported MB, optional style IDs, adjustment/export flags, judge flag and verdict. The export adds the active rules, cost assumptions, synthetic results, anonymous observations and hypothetical projection. No face coordinates, file names or photos enter the evidence export. A human reviewer sees the actual comparison separately on screen before entering the verdict. Distinctness of judge inputs is confirmed by the reviewer.
 
+### Store handoff and privacy
+
+Choose **Take to store** from the shortlist or comparison. A nickname is optional. The profile lasts in memory until reload unless the shopper chooses **Remember**. That saves the profile and shortlist locally. The [QR encoder](dist/assets/QR-LICENSE.txt) runs in the browser. The link fragment excludes the nickname, selfie, frame images and prescription. The on-screen ticket can still show the nickname.
+
+**Staff preview** opens locally. A phone scan opens the hosted page online. Studio IDs identify demo frames. An uploaded product with no reference requires a catalogue choice or a manually entered 4–9 digit ID. Staff confirm the product with the shopper and can mark **Brought**, **Tried on** and **Favourite**. Those marks stay on the staff screen. The prototype has no inventory lookup, reservation or checkout integration.
+
+Anyone holding the unsigned link can read the preferences. The viewer checks expiry against its clock and requests a refreshed pass after seven days. Deleting a profile clears local choices without revoking existing copies. Expiry does not delete remembered data. Treat the code as an unverified request and avoid sharing it publicly.
+
 ## Evaluation and decision
 
-1. Start with the default 20° rule. Show the 21 labelled synthetic cases, including malformed input, blank frames and exact budget boundaries. Labels are fixed. Move to 30° and rerun to see which turns become false accepts. Restore 20° and repeat on a fresh portrait. The control affects photo comparison only.
+In the same tab, open **Evaluation** when finished with photos. **Product spec**, **Review log**, **Eval set** and **Cost per image** are directly accessible. The summary counts ready previews and distinct judge cases separately. Its p95 covers ready attempts only.
+
+1. Inspect the [21 labelled synthetic checks](dist/try-cases.js). The default two-frame limit of 20° yields 21/21. Set 30° and rerun. Two strong turns become false accepts, yielding 19/21. Restore 20°. Your picks uses a separate 32° limit.
 2. For three unseen judge inputs, state the expected outcome first. Review identity preservation, correct frame geometry, believable bridge and eye alignment, and convincing compositing. Mark each independent attempt once. **Accept** requires all four. **Retry** covers visual misses and failed attempts. **Blocker** covers identity or privacy failures. Keep failed cases in the denominator. Never treat a style refresh on one input as a second judge.
 3. Test strict limits. Exactly 20,000 ms or ₹0.20 fails. Local inference has no per-call API bill. Record the applicable rate per GB, machine cost per hour and other task costs from the organisers or provider. Use the browser transfer estimate as a sensitivity check. Cold load, camera permission delay and previously downloaded assets can differ widely. An unknown cost stays unverified.
-4. The internal pilot rule requires ≥95% of synthetic cases, zero blockers, at least three marked judge attempts, all marked cases visually accepted, and estimated costs and times below both limits. This rule is our proposal. It is separate from the official judging bar. A passing estimate still needs actual cost verification.
+4. The internal pilot rule requires ≥95% synthetic passes, zero blockers, complete marked evidence and at least three distinct unseen judge inputs. Every marked attempt must be ready, visually accepted and below both strict limits. A passing estimate still needs actual cost verification.
 5. Export evidence before reloading. The log is capped at 60 rows in memory. Rejected inputs retain a reason. Convert newly observed failures into de-identified test fixtures, add them to the suite and rerun before deployment. The photo tests cover deterministic policy and geometry. They cannot score photorealism.
 
+**Blind comparison** — An operator loads two authorised single portraits with the same person, SKU and framing, free of source labels. Confirm the match and choose **Prepare handoff**. The [local ballot](dist/blind.js) randomises sides and accepts one vote per prepared pair, including tie, no match and reject both. Export preserves aggregate counts only. Local votes are separate from the pilot rule and official Lenskart staff judging.
+
 **Current limitations.** Side poses, tinted backgrounds, rimless products, folded arms, existing spectacles and hair can cause poor composites. A detector may miss another face. One front view cannot establish exact side geometry, optical power or physical fit. Inferred arms and symmetric reconstruction can miss real product details. The separate comparison accepts two direct uploads or a handoff from Your picks. Leaving the photo tools clears the in-memory collection.
+
+### Cost per image
+
+The [estimate](dist/pilot.js) adds reported MB × ₹/GB ÷ 1,000, elapsed seconds × ₹/machine-hour ÷ 3,600 and other ₹ per image. All three rates are required. Local inference has zero paid API calls. The app includes batch wait and cumulative browser transfer, so shared costs can repeat. Cache and unreported transfers can also change the estimate.
+
+**Example only** — 10 MB at ₹8/GB costs 8p. At ₹360/hour, 200 ms costs 2p. Adding 2p in other charges gives **12p for one image**. Opening this illustration leaves actual rates untouched. The organisers measure cost on a common machine. Official cost is unverified.
 
 ### Practice results on 19 December
 
@@ -90,18 +111,38 @@ The review log retains up to 60 attempts. If it drops a marked case or a verdict
 
 ## Impact and launch judgment
 
-The economic hypothesis is that fewer abandoned comparisons increase purchase conversion. Use a randomised holdout with the same products, prices and session eligibility. Measure completed comparisons, purchase conversion within seven days, contribution net of returns, staff interventions and latency. Compare conversion on all eligible assigned sessions to avoid selecting only successful try-ons.
+Randomise eligible sessions between RE:FIT and the existing flow, keeping products and prices comparable. Measure try-on to add-to-cart first. Use seven-day purchases, contribution after returns, staff interventions and latency to decide whether to expand. Cart and purchase attribution require commerce data. A store QR by itself supplies neither.
 
-**Illustrative scenario** with 10,000 sessions, 4.0% baseline, 4.4% target, ₹500 contribution per order, ₹0.10 delivery per task, 2% staff review, two minutes at ₹180/hour. A 0.4 percentage-point lift means 40 incremental orders. Value is ₹20,000. Delivery costs ₹1,000 and support costs ₹1,200, leaving ₹17,800 before fixed costs. Break-even lift is 0.044 percentage points. With zero lift the same scenario loses ₹2,200. At 100 million eligible sessions the assumed ₹0.22 per session would cost ₹22 million before fixed costs. This is a sensitivity calculation, with no claim about actual volume or effect. If the contest includes support in task cost, this example exceeds the cap.
+**Illustrative purchase scenario for 10,000 ten-frame sessions**
 
-**Decision today** is to hold general release. First validate three unseen cases and costs, then review a consented, representative sample offline. Try a 5% pilot only after review. Stop on an identity/privacy incident, a threshold breach, or material deterioration in returns. Monitor retry rate, manual adjustments, conversion and device-specific p95. Treat a five-point rise in retake rate versus pilot baseline as a drift investigation trigger. Expand only with positive incremental contribution and acceptable return rates. Revert to existing try-on during an investigation.
+| Assumption | Calculation | Result |
+| --- | --- | ---: |
+| Purchase conversion | 4.0% → 4.4%, up 0.4 percentage points | 40 extra orders |
+| Contribution | 40 × ₹500 per order | ₹20,000 |
+| Delivery | ₹0.10 per full session × 10,000 | ₹1,000 |
+| Staff intervention | 2% × 2/60 hours × ₹180/hour = ₹0.12 expected per session | ₹1,200 |
+| Net before fixed costs | ₹20,000 − ₹1,000 − ₹1,200 | **₹17,800** |
+
+The assumed **₹0.22 per session** includes delivery and expected staff time. It is independent of the **12p per-image** pricing example. Neither figure is measured. Break-even purchase lift is 0.044 percentage points. Zero lift loses ₹2,200. Replace these assumptions with measured rates before making an investment decision.
+
+**Decision today — hold general release.** The next three steps depend on each other.
+
+1. Research and store teams observe real decisions with consent, test handoff comprehension and count unresolved visits. Catalogue and optics specialists validate outer widths, five size bands, identity and turns across three angles and two lighting conditions.
+2. Run unseen cases, matched blind staff comparisons and common-machine pricing. Privacy reviewers assess exposure of shared links and device retention. Finance validates actual session costs and contribution.
+3. Only after those checks, test a 5% pilot against a holdout. Monitor cart additions, seven-day purchases, retakes, manual changes, returns and device-specific p95. Investigate a five-percentage-point rise in retakes. Revert to existing try-on on an identity or privacy incident, a budget or timing breach, or materially worse returns. Expand only with positive incremental contribution and acceptable returns.
 
 ## Five-minute demo
 
-- **0:00–0:40** Explain the two-frame decision, show the reported baseline and separate observations from assumptions.
-- **0:40–2:10** Put the ten supplied products on a judge's portrait. Inspect a turned view, select two, reveal the original, adjust and export. Show actual batch and item times.
-- **2:10–3:10** Try a second portrait and use Live → Compare for the third person. Include a rejected input and recovery.
-- **3:10–4:15** Mark verdicts, change the turn limit, rerun, restore and inspect the launch decision.
-- **4:15–5:00** Show the break-even calculation, the largest unresolved failure and the decision you would make today.
+Follow the [GrowthX Builder Handbook, sections 10–12](https://growthx.club/docs/visionhack-builder-handbook#cover). Keep a clean recording ready and the spec, evaluation and attempt log one click away. Rehearse twice. Keep feedback scores off stage.
 
-Record a Loom from the working build with consent. Submit the correct role, project, user, differentiator, public code link, Loom and honest self-ratings by 4:30 PM IST. Do not publish private data, local evidence exports or credentials. The original prototype predates the sprint. The builder reports approval to continue it. Describe that history accurately.
+| Time | Live action |
+| --- | --- |
+| 0:00–0:30 | In one sentence explain who struggles to compare ten suggestions and why the change should improve try-on to add-to-cart. |
+| 0:30–2:35 | Use a synthetic portrait. Show ten results, select Sienna and Orion Air, flip to the original and save the comparison. Create a store QR with sample preferences. Show the simulated staff fitting and explain that the IDs are illustrative. |
+| 2:35–3:30 | Return to the ten. Deliberately replace the fourth product with an unreadable test image. Check nine usable previews and both favourites. Replace just that item with [its original front](dist/assets/front/RF-103.webp). |
+| 3:30–5:00 | Show Product spec, both attempts in Review log, the 30° false accepts and restored 20° rule in Eval set. Open Cost per image, distinguish illustrative from actual rates and explain the hold decision. |
+| 5:00–7:00 | Take questions and run new authorised sample inputs. State the expected result first. Keep failures visible. |
+
+**Submission** — The handbook specifies 3:45–4:30 pm IST on 19 December. Submit through the check-in page with a live link, all code on the event GitLab, a README runnable on new data with `npm start`, and an end-to-end Loom accessible while signed out. Include a contribution line per builder. Save evaluation output with time and cost status, review the AI PM rubric and keep credentials and organiser data out of the repository. GitHub is the public mirror.
+
+**Provenance** — The prototype began on 18 December before the sprint. The builder reports approval to continue it. The handbook normally requires a fresh start. Confirm the scope of the exception with the organisers and distinguish earlier work from sprint changes.

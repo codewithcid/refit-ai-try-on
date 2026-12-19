@@ -1,14 +1,34 @@
 # RE:FIT · AI Try-On
 
-**Solo · Track 03 · AI PM** &nbsp; [Try a portrait](https://refit-vision-hack.vercel.app/#compare) · [Review live results](https://refit-vision-hack.vercel.app/#pilot) · [Product spec, evidence, launch criteria and pitch](TRACK-03.md)
+**Solo · Track 03 · AI PM** &nbsp; [Your picks](https://refit-vision-hack.vercel.app/#picks) · [Evaluation](https://refit-vision-hack.vercel.app/#pilot) · [Passport](https://refit-vision-hack.vercel.app/#passport) · [Product spec and evidence](TRACK-03.md)
 
-**[Open Your picks](https://refit-vision-hack.vercel.app/#picks)** to preview up to ten frames on a single portrait. Choose a selfie without glasses, then upload one front view per product or use the studio collection. The app reuses one face analysis, so the pose and lighting stay consistent. Inspect a look, tap **+** on two favourites and use **Compare pair**. Save individual portraits, all successful PNGs in a ZIP, or a labelled comparison. Inputs stay in the browser.
+A shopper starts with ten suggested frames. RE:FIT puts each on the same selfie, lets the shopper compare two favourites and creates an optional seven-day QR for a store fitting. The product question is whether this increases **try-on to add-to-cart**. Customer impact remains unmeasured.
 
-### Quick demo
+## One-command start
 
-Choose **Try on a model** for a generated portrait, or **Choose selfie** for your own. The studio portrait runs through the same face detector and frame renderer as uploads. No sign-in or camera permission is required for photos. Take a look at the [practice results, sample design and limitations](TRACK-03.md#practice-results-on-19-december).
+Use Node.js 22 or later. Run this command in the extracted folder or repository root.
 
-### Event workflow
+```sh
+npm start
+```
+
+Open [Your picks locally](http://127.0.0.1:4173/#picks). Keep the terminal open. The loopback server serves the bundled models and assets without a package install, build step or API key. The local photo flow and staff preview work offline. A phone scanning a QR needs internet access to open the hosted store page.
+
+## Try the shopper flow
+
+1. **New inputs** — Choose **Upload frames** first. Supply one to ten distinctly named front views on plain light or transparent backgrounds, then **Choose selfie** without glasses. Your picks checks JPEG, PNG or WebP files up to 12 MiB each, 50 megapixels and 16,384 pixels per side. For the built-in example, start with **Try on a model**. The synthetic portrait uses the same detection and rendering path.
+2. **Compare** — Inspect a tile, check the original and replace any failed product in place. Tap **+** on two looks, then **Compare pair → Flip between looks**. A and B or the arrow keys switch frames, O shows the original. Save a portrait, a ZIP of successful previews or a labelled comparison. Photo inputs stay in the browser.
+3. **Take to store** — From a shortlist of one or two frames or the comparison, choose a first choice and optional alternative. Set a visit goal, fit preference and budget. A nickname is optional and local. Select **Create store QR**. Try **Staff preview** or scan with a connected phone. In a simulated fitting, mark **Brought → Tried on → Favourite**. These marks last only on that staff screen.
+
+**What the QR means** — The [store page](dist/store.js) reads ordered frame references, goal, fit, budget and expiry from the link fragment. Anyone with the code can read those choices. The QR excludes nickname, photos and prescription. Studio references such as Sienna and RF-102 identify examples. For unlinked uploads, choose a catalogue example or supply a 4–9 digit product ID with no leading zero. Staff must check entered IDs, availability and fit. An unsigned request cannot prove identity, reserve stock or place an order. See [privacy and storage](#privacy-and-storage).
+
+## Inspect the evidence
+
+Open **Evaluation** in the same tab after finishing the comparison. **Product spec**, **Review log**, **Eval set** and **Cost per image** expose the policy, attempts, 21 synthetic checks and pricing. Under **Blind comparison**, use two authorised, unlabelled results of the same portrait and product. The reviewer sees randomised sides. Only local vote totals enter the export. These are separate from official staff judging.
+
+The app requires **under 20 seconds and under ₹0.20 per image**. The official speed target is at least 38 of 40 hidden pairs. [Practice results](TRACK-03.md#practice-results-on-19-december) cover 446 of 448 PNGs produced in time. Hidden performance, calibrated size accuracy, official cost and staff preference remain open. The **12p example** illustrates one image. The [business scenario](TRACK-03.md#impact-and-launch-judgment) separately assumes ₹0.22 for an entire ten-frame session including staff time.
+
+## Event workflow
 
 - In **Your picks**, choose **Open sample ZIP** for the thumbnail gallery, then browse portraits and frame IDs. The initial ten are examples. **Clear frames** starts a custom selection. **Next 10 frames** cycles through the gallery. If a product fails, replace it without losing the other results.
 - Enter total outer widths under **Sizing options** or name files like `blue@140mm.jpg`. The five size presets are approximate. On a clear frontal portrait, an optional adult iris estimate can provide a rough reference. A known pupillary distance helps calibrate the scale. Without a measurement, the app estimates placement. Check the fit visually. One lens opening cannot determine total width.
@@ -17,15 +37,15 @@ Choose **Try on a model** for a generated portrait, or **Choose selfie** for you
 
 ![Side-by-side try-on with the NASA astronaut fixture](design/previews/Try-on.png)
 
-### Try an unfamiliar frame
+## Try an unfamiliar frame
 
 1. Open [Compare](https://refit-vision-hack.vercel.app/#compare) and choose **Start with a frame**. Use a straight-on JPEG, PNG or WebP up to 12 MB with both hinges visible on a plain light or transparent background. For screenshots, use **Crop frame image** and drag around both rims with a narrow blank margin.
 2. Choose **Try this frame live** and allow the camera, or select **Choose a photo** for a portrait without glasses. The camera opens on request. **Compare** freezes the mirrored or unmirrored view and releases the camera.
-3. To compare two new products, select the other portrait and choose **Use a frame image**. Switch **Lens finish** to correct a mistaken tint or keep product detail if the automatic cutout removed part of a rim. The detail option can show folded arms. Inspect the bridge, eyes and edges in **Full view**. Adjust each look separately, then export. Uploaded styles are temporary and stay out of Passport.
+3. To compare two new products, select the other portrait and choose **Use a frame image**. Switch **Lens finish** to correct a mistaken tint or keep product detail if the automatic cutout removed part of a rim. The detail option can show folded arms. Inspect the bridge, eyes and edges in **Full view**. Adjust each look separately, then export. Passport can carry a product reference for an upload. The image itself stays temporary.
 
 The [portrait engine](dist/compare-engine.js) checks pose with Face Landmarker. [Frame extraction](dist/frame-matte.js) estimates the backdrop, traces both rim boundaries, suppresses folded arms and estimates tint. [Photo rendering](dist/optics.js) projects a curved front onto the original portrait, matches edge sharpness and lighting, and casts contact and diffuse shadows. [Live reconstruction](dist/upload-model.js) uses the actual extracted front as a Three.js texture with shallow depth, moving highlights and inferred temples. Side geometry, scale and reflections are estimates. Profile shots, rimless frames, very pale edges, hair and glare can need a better input.
 
-Open **Try-on evaluation** in the footer for the separate 21-case suite, editable pose threshold, observed customer timings, human verdicts and scenario model. The 20-second and 20-paise limits are strict. Inference is local. Enter an hourly machine rate, network price and other costs in Evaluation to inspect a conservative estimate. Official cost remains unverified. See [Track 03](TRACK-03.md) for the assumptions.
+**Shopper test** starts empty. Record only consented, observed comparisons. Export session evidence before reload. See the [evaluation protocol](TRACK-03.md#evaluation-and-decision).
 
 [Open the live demo](https://refit-vision-hack.vercel.app/)  ·  [Run the checks](https://refit-vision-hack.vercel.app/#checks)  ·  [Try a sample lens](https://refit-vision-hack.vercel.app/#sample)  ·  [Open Passport](https://refit-vision-hack.vercel.app/#passport)
 
@@ -35,7 +55,7 @@ Open **Try-on evaluation** in the footer for the separate 21-case suite, editabl
 
 A solo, independent prototype for Lenskart Vision Hack, powered by GrowthX. The primary track is **03 · AI Try-On**. The project also explores on-device vision and staff assistance. It runs on a phone or computer. B by Lenskart hardware integration, an offline voice assistant and Lenskart production services are outside this build.
 
-Work began on 18 December 2026 before the sprint. The builder reports permission to continue RE:FIT. The illustrative catalogue, sample lens and research replay are labelled separately from camera captures.
+**Project history and submission** — Work began on 18 December 2026 before the sprint. The builder reports permission to continue RE:FIT. The [GrowthX Builder Handbook](https://growthx.club/docs/visionhack-builder-handbook#cover) specifies a fresh start. The exception and its scope require organiser confirmation. GitHub is the public mirror. The event requires all project code on GitLab, a one-command README and an accessible Loom. See the [demo and submission guide](TRACK-03.md#five-minute-demo).
 
 ## Asset library
 
@@ -56,18 +76,9 @@ The repository includes only the attributed research subset and illustrative cat
 
 For a real FitCheck use a physical frame and two bright magenta hinge stickers. For a real ReFrame use a dark outline on paper and a measured width. A virtual overlay cannot tell how a physical frame moves or whether lenses can be transferred.
 
-## Run locally
+## Local and mobile options
 
-Use Node.js 22 or later. The runtime ships in [dist](dist) with the models, WebAssembly, fonts, artwork and JavaScript dependencies. No API keys, package installation or bundling are needed to run it.
-
-```sh
-git clone https://github.com/codewithcid/refit-ai-try-on.git
-cd refit-ai-try-on
-npm test
-npm start
-```
-
-With the ZIP, extract it and run **Start RE-FIT.cmd** on Windows or `node server.mjs` from the extracted folder. Keep the terminal open and visit [127.0.0.1:4173](http://127.0.0.1:4173/). The server listens on loopback. It works without an internet connection once the files are local.
+On Windows, **Start RE-FIT.cmd** also starts the [local server](server.mjs). Open [Your picks](http://127.0.0.1:4173/#picks) in a browser.
 
 For a phone, open the [HTTPS deployment](https://refit-vision-hack.vercel.app/) directly in a WebGL 2 browser. Allow camera access. Open the site outside embedded browsers if permissions fail. Try a reload after enabling hardware acceleration. If camera access is unavailable, use Study replay and the sample lens. The hosted app needs an initial network load and has no service worker. Warm up the camera and model before a timed demo.
 
@@ -80,6 +91,7 @@ For a phone, open the [HTTPS deployment](https://refit-vision-hack.vercel.app/) 
 | [FitCheck](dist/fit.js) | Physical hinge markers or a labelled study recording | A report with movement, tilt and an adjustable-pad preference |
 | [ReFrame](dist/lens.js) | Measured outline + catalogue + optional fit report | Ranked frames, contour overlay and independent save decision |
 | [Passport](dist/passport.js) | Favourites, reports, selections and linked measurements | Reopen a style, reuse a report, compare again, delete or export |
+| [Store visit](dist/visit.js) | One or two frame references and optional local profile | [Seven-day link](dist/store-pass.js) and a separate, temporary staff checklist |
 | [Checks](dist/checks.js) | Session traces, active catalogue, Passport and synthetic tests | Inspect connections, timings and guard decisions, then rerun checks |
 
 A static HTML page loads native ES modules. [app.js](dist/app.js) routes hash changes, owns the shared state and tears down the previous view. The context view reconstructs relationships from saved records, their linked fit snapshots and the active catalogue. A fit flag can reorder candidates inside a class. It cannot change the geometric class. A favourite is a style preference and carries no fit measurement.
@@ -165,7 +177,7 @@ node verify-portrait.mjs https://refit-vision-hack.vercel.app/
 
 The [browser check](tools/verify-demo.mjs) uses Playwright Core with local Chrome or `CHROME_PATH`. It injects a simulated camera using the public-domain NASA astronaut fixture, exercises MediaPipe and WebGL, covers and restores the face, changes styles in one stream, checks mirror behaviour, saves a linked candidate, tests permission failures and checks narrow layouts. It uses an isolated browser profile. See [development tools](tools/README.md) for additional checks and asset generation.
 
-This public repository is a submission snapshot. Production deployment is managed separately. The Vercel production URL is accessible to anyone with the link. [vercel.json](vercel.json) runs the Node tests before serving `dist/`. The source models, optional scripts and test images stay outside the public build. Run the production browser check after deployment. Camera permission is limited to the site's own origin and microphone access is disabled.
+Production deployment is managed separately. The Vercel production URL is accessible to anyone with the link. [vercel.json](vercel.json) runs the Node tests before serving `dist/`. The source models, optional scripts and test images stay outside the public build. Run the production browser check after deployment. Camera permission is limited to the site's own origin and microphone access is disabled.
 
 ## Catalogue integration
 
@@ -201,9 +213,12 @@ Camera frames, landmarks and uploaded images are processed in the tab. The app h
 | --- | --- |
 | `refit.sessions` | Latest 50 saved reports and comparisons, including contours and linked readings |
 | `refit.favourites` | Saved style keys, names, colours and times. Custom keys include geometry |
+| `refit.visit.v1` | Only with **Remember** enabled, the local nickname, shortlist, preferences and expiry. Otherwise the profile lasts in page memory until reload or close |
 | `refit.custom` | Imported catalogue |
 | `refit.mirror.selfie` and `refit.mirror.rear` | Separate display preferences |
 | `refit.runs.v1` | Up to 12 summaries in session storage, clearable from Checks |
+
+Open **Passport → Show store pass → Edit profile → Delete profile** to clear the profile. After seven days the viewer asks for a fresh code. **Refresh store pass** lets the shopper reconfirm saved choices. Expiry does not erase remembered data. Deleting a profile cannot revoke shared copies. The nickname can appear on the shopper's screen, so avoid sharing screenshots that show it.
 
 Passport exports saved sessions and favourites to a local JSON file. Linked readings remain inside their saved comparisons even after deleting a separate report. Clear those entries individually or clear site data after a shared demo. Localhost and Vercel have separate storage. Exported files can contain sensitive derived data and should be handled accordingly.
 
@@ -214,4 +229,5 @@ ImageGen supplied the editorial stills and artwork. [ASSETS.md](ASSETS.md) recor
 - Diederick C. Niehorster, Alberto Pettenella, Giulio Marano, Marco Carminati, Luca Merigo and Marcus Nyström (2026). [Slippage of head-worn glasses during real-world behavior: an examination, dataset and testing protocol](https://doi.org/10.1145/3803534). [Dataset](https://lu.box.com/s/nbuhawram5904wkhxbt9c2f14xxkco0b). The adapted dist/study.json retains [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The subset is for this noncommercial demonstration. It contains P01 Ray-Ban Meta tasks 10, 8, 6, 2. We removed the initial median of Z, inverted the sign, and resampled Z and roll to 10 Hz medians. The raw ZIP is excluded. Regenerate with **python tests/prepare_study.py path-to-zip**. Replace the subset or obtain permission before commercial reuse.
 - [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 0.10.22-rc.20250304, [Face Landmarker float16 v1](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task), see dist/vision. Model SHA-256 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff.
 - [GSAP and ScrollTrigger](https://gsap.com/standard-license/) 3.15.1. Lenis 1.3.31. Manrope and Newsreader via Fontsource. Lucide utility icons. Licence files are bundled alongside assets.
+- [node-qrcode](https://github.com/soldair/node-qrcode) 1.5.4 generates the Passport QR locally. The [bundled encoder](dist/assets/qr.js) includes a separate [MIT licence and attribution notice](dist/assets/QR-LICENSE.txt). QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 - [Three.js](https://threejs.org/) 0.180.0 is bundled under MIT. The [browser test fixture](tools/fixtures/ar-test.png) is the [scikit-image astronaut sample](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) from NASA.

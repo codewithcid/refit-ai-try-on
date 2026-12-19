@@ -1,0 +1,70 @@
+.pickPaths{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.editFoot #shortPass[hidden],dialog.visitDialog [hidden]{display:none}
+.portraits:has(.pairPass) #switchView{grid-column:1}
+.pairPass,.visitLaunch{background:#f6ead6;border:1px solid #cbb99e;color:#172d3b;border-radius:5px;font-size:.96rem;font-weight:600;padding:10px 12px;min-height:48px;gap:10px}
+.visitLaunch{display:inline-flex;background:#132d34;color:#fff7e9;border:none;margin-right:12px;padding-inline:20px}
+.passCover .quickTry{background:#fffafa99;color:#142b3a;border:1px solid #132d3440;min-height:48px;display:inline-flex}
+.passCover .quickTry:hover,.visitLaunch:hover,.pairPass:hover{background:#23484a;color:white}
+.passCover .edition{overflow-wrap:anywhere;max-width:36ch}
+.visitDialog{width:min(780px,94vw);max-height:min(94dvh,980px);overflow:auto;background:#fffcf6;color:#132e33;border:0;border-radius:12px;padding:0;overscroll-behavior:contain}
+.visitDialog:has(iframe){width:min(1120px,96vw)}
+.visitDialog::backdrop{background:#051719b5;backdrop-filter:blur(10px)}
+.visitHead,.visitHead span,.visitActions,.visitItem{display:flex;align-items:center;gap:12px}
+.visitHead{justify-content:space-between;border-bottom:1px solid #1f302e29;padding:10px 24px}
+.visitHead span,.visitKicker,.visitItem small{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:650}
+.visitHead button{width:42px;height:42px}
+.visitHead .passChip{color:#957043}
+.visitDialog h2{color:inherit;font:470 clamp(2rem,4vw,3.3rem)/1 Newsreader,Georgia,serif;letter-spacing:-.055em;outline:none;margin:0;overflow-wrap:anywhere}
+#visitForm{padding:clamp(18px,4vw,32px)}
+#visitForm p{margin:6px 0 20px;line-height:1.44}
+.visitFields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.visitDialog label,.visitChoice label{display:block;color:#334f4c;font-size:.86rem;font-weight:600}
+.visitDialog :is(select,input:not([type=checkbox])){display:block;font:500 .95rem/1.4 'DM Sans',Arial,sans-serif;width:100%;min-width:0;background:white;border:1px solid #cccac1;color:#182b2d;padding:9px 11px;border-radius:5px;margin:5px 0 0}
+.visitDialog :is(button,select,input):focus-visible{outline:3px solid #b77a3b;outline-offset:2px}
+.visitChoices{position:relative;display:grid;gap:12px;margin:20px 0;background:#f3eee4;padding:16px 64px 16px 16px;border-radius:7px}
+.visitChoice{display:grid;align-items:center;grid-template-columns:125px minmax(0,1fr);gap:14px}
+.visitChoice .visitMini{display:grid;place-items:center}
+.visitChoice img{width:100%}.visitPid{font-weight:600;color:#7a5941}
+#swapVisit{position:absolute;right:9px;top:calc(50% - 22px);width:44px;height:44px;border-radius:50%;font-size:1.55rem;background:#fff;border:1px solid #d5cabd}
+.visitDialog .visitRemember{margin:20px 0 8px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.visitRemember input{width:19px;height:19px;accent-color:#184542;flex-shrink:0}
+.visitPrivacy{font-size:.84rem;color:#4b6262;line-height:1.5}
+.visitError,.visitStatus{font-size:.9rem;color:#8c311c}.visitError:not(:empty){padding-bottom:12px}
+.visitStatus:not(:empty){padding:0 26px 20px;color:#193935}
+.visitActions{flex-wrap:wrap;gap:14px}
+.visitActions .under{margin-left:auto}
+.visitTicket{display:grid;grid-template-columns:1.16fr 1fr;margin:26px 26px 0;border-radius:12px;overflow:hidden;border:1px solid #dddad0;box-shadow:0 12px 30px #152d300d}
+.visitStub{position:relative;background:linear-gradient(135deg,#10282c,#164846);color:#f8f2e6;padding:28px;isolation:isolate;overflow:hidden}
+.visitStub>svg{position:absolute;z-index:-1;opacity:.12;right:0;bottom:0;width:130%;height:auto;pointer-events:none}
+.visitKicker,.visitItem small{display:block;color:#f1c18b}
+.visitStub h2{margin:19px 0 5px}
+.visitItem{padding:14px 0;border-bottom:1px solid #f4eada50}
+.visitItem :is(img,.visitPid){display:block;width:102px;padding:5px;background:#fffaf1;border-radius:5px;text-align:center}
+.visitItem strong,.visitItem span,.visitAsk b,.visitAsk span{display:block}
+.visitItem strong{margin:4px 0 1px;font-size:1.1rem}
+.visitItem span,.visitAsk span{font-size:.82rem;color:#dee9df}
+.visitAsk{padding-top:18px}.visitAsk b{margin-bottom:3px}
+.visitCode{display:flex;flex-direction:column;background:#fff;justify-content:center;align-items:center;padding:16px 16px 25px;text-align:center}
+#visitQr{width:min(100%,288px);aspect-ratio:1;display:grid;place-items:center}
+#visitQr svg{width:100%;height:auto;display:block}
+.visitCode b{font-size:1.2rem}.visitCode span{margin-top:4px;font-size:.86rem;color:#576966}
+.visitDialog>.visitPrivacy{margin:24px 28px 15px}.visitDialog>.visitActions{margin:0 28px 24px}
+.visitPreview>button{margin:14px 22px}.visitPreview iframe{width:100%;height:min(76dvh,810px);display:block;border:none}
+@media(max-width:700px){
+ #switchView,.pairPass{font-size:.82rem;padding:8px 4px;line-height:1.15;gap:6px}
+ .passCover .quickTry,.visitLaunch{font-size:.83rem;padding-inline:12px;gap:6px}
+ .visitLaunch{margin-right:5px}.visitLaunch svg:last-child,.passCover .quickTry svg:last-child{display:none}
+ .visitDialog{max-height:96dvh;width:96vw}
+ .visitTicket{grid-template-columns:1fr;margin:14px 14px 0}.visitCode{order:-1;padding:0 10px 12px}
+ #visitQr{width:min(100%,232px)}.visitStub{padding:16px 20px}.visitStub h2{margin:9px 0 0;font-size:1.86rem}
+ .visitItem{padding:8px 0}.visitItem img{width:76px}.visitAsk{padding-top:10px}
+ .visitItem strong,.visitItem span{display:inline;font-size:.86rem;margin-right:6px}.visitItem small{font-size:.65rem}
+ .visitDialog>.visitPrivacy{margin:14px 18px}.visitDialog>.visitActions{margin:0 18px 20px}
+ .visitChoices{padding:12px 50px 12px 8px}.visitChoice{grid-template-columns:60px minmax(0,1fr);gap:10px}
+ .visitFields{gap:8px}.visitDialog label{font-size:.8rem}
+ #swapVisit{right:4px;width:40px;height:40px}.visitHead{padding:4px 13px}
+ .visitActions{gap:10px}.visitActions button{font-size:.81rem;padding-inline:12px}
+ .visitDialog :is(select,input:not([type=checkbox])){font-size:1rem;padding:8px 5px}
+ .visitDialog .visitStatus{padding-inline:16px}
+}
+@media(max-width:420px){.visitFields{grid-template-columns:1fr}.visitActions .under{margin-left:0}.visitLaunch,.passCover .quickTry{font-size:.79rem;padding-inline:10px} .pairPass svg,#switchView svg{display:none}}
