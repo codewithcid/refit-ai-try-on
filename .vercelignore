@@ -1,0 +1,8 @@
+.openai
+design
+tools
+*.zip
+*.blend
+*.md
+*.cmd
+node_modules

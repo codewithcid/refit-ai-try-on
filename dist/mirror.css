@@ -1,0 +1,108 @@
+.tryDock{background:#f5f2ed;color:#1d1b19;gap:15px;padding:4px 17px 4px 7px;text-align:left;box-shadow:0 9px 36px #0002}
+.tryDock:hover{transform:translateY(-4px);background:#fff}
+.tryDock svg{transition:transform .5s var(--ease)}
+.tryDock:hover svg{transform:translate(3px,-3px)}
+.miniFrame{display:grid;place-items:center;width:115px;height:73px;position:relative}
+.miniFrame canvas{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none}
+.dockLabel{font:500 1.6rem/1 Newsreader,Georgia,serif;letter-spacing:-.04em;padding-top:5px}
+.dockLabel small{display:block;font:650 .68rem/1.2 DM,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;margin-top:5px}
+.filmNav .explore{position:absolute;left:49%;transform:translateX(-50%)}
+.tryStage{background:#1a1918;color:white;gap:12px;margin:3px 0 14px}
+.tryStage:hover{background:#443526}
+html:has(dialog.mirror[open]){overflow:hidden;overscroll-behavior:none}
+dialog.mirror{width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:transparent;color:white;animation:none;isolation:isolate}
+dialog.mirror::backdrop{background:#12100e99;backdrop-filter:blur(13px);animation:mirrorFade .5s both}
+@keyframes mirrorFade{from{opacity:0}to{opacity:1}}
+.mirror video,.mirror canvas,.mirrorShade{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none}
+.mirror video{object-fit:cover;opacity:0;transition:opacity .7s}
+.traceCamera{position:relative;width:fit-content;max-width:100%;margin:auto}
+.flipPreview{height:44px;flex:none;padding:0 15px;border:1px solid #ffffff85;background:#16151299;color:#fff;backdrop-filter:blur(12px);border-radius:32px;font-size:.84rem;font-weight:550}
+.flipPreview[aria-pressed=true]{background:#fff;color:#211e19;box-shadow:0 1px 8px #15100a1a}
+.flipPreview[aria-pressed=true] svg path:last-child{fill:currentColor;fill-opacity:.27}
+.traceCamera .flipPreview,.video .flipPreview{position:absolute;top:14px;right:14px}
+.mirrorTools .flipPreview{height:50px}
+@media(max-width:740px){
+ .mirrorTools .flipPreview{width:43px;height:43px;padding:0}
+ .mirrorTools .flipPreview span{display:none}
+ .mirror .mirrorHeader>div:first-child{max-width:calc(100% - 150px)}
+}
+.mirror.streaming video{opacity:1}
+.mirrorShade{background:linear-gradient(#0b0806a8,transparent 29%,transparent 63%,#0b0806dc),#1a15134a;transition:background-color .8s}
+.mirror.tracking .mirrorShade{background-color:transparent}
+.mirrorHeader,.mirrorFooter{position:absolute;z-index:1;inset-inline:var(--gutter);display:flex;animation:mirrorFade .5s .25s backwards}
+.mirrorHeader{top:max(4.7vh,env(safe-area-inset-top));align-items:flex-start;justify-content:space-between;text-shadow:0 1px 10px #18110e55}
+.mirrorTag{font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;font-weight:600}
+.mirrorHeader h2{font:420 clamp(2.4rem,4.5vw,5rem)/1 Newsreader,Georgia,serif;letter-spacing:-.055em;margin:12px 0 0;overflow-wrap:anywhere}
+.exitMirror{border:1px solid #ffffff82;background:#1010103d;width:50px;height:50px;flex-shrink:0;border-radius:50%;backdrop-filter:blur(15px)}
+.exitMirror:hover{background:#ffffff39}
+.mirrorFooter{bottom:max(4.6vh,env(safe-area-inset-bottom));align-items:center;flex-direction:column;gap:16px;text-align:center}
+.mirrorStatus{display:flex;align-items:center;gap:10px;font-weight:500;font-size:1.04rem;text-shadow:0 1px 8px #0009}
+.mirrorStatus:before{content:'';flex-shrink:0;width:7px;height:7px;background:#ffdfb0;border-radius:50%;box-shadow:0 0 0 4px #ffdfb02a}
+.tracking .mirrorStatus:before{background:#91f2c8;box-shadow:0 0 0 4px #91f2c82a}
+.mirrorControls,.retryView{display:flex;align-items:center;background:#f8f6f1f5;color:#1d1c1b;padding:6px 10px;box-shadow:0 10px 40px #18120621;animation:rise .45s var(--ease) backwards}
+.mirrorControls button,.retryView{height:46px;font-size:.88rem;font-weight:550;min-width:111px}
+.mirrorControls button:hover,.retryView:hover{background:#e4dfd7}
+.mirrorControls label{display:flex;align-items:center;gap:13px;padding:0 24px;margin:0;font-size:.8rem;font-weight:530;border-inline:1px solid #28231e36}
+.mirror button:focus-visible,.tryDock:focus-visible{outline-color:#dfbf91}
+.mirror.tracking canvas{filter:drop-shadow(0 3px 3px #35190342)}
+.mirrorControls input{margin:0;width:clamp(88px,11vw,156px);accent-color:#2b2723;cursor:pointer;height:32px}
+.mirrorControls output{font-variant-numeric:tabular-nums;min-width:35px}
+.mirrorFooter small{font-size:.78rem;letter-spacing:.02em;color:#fffc}
+@media(max-width:940px){.filmNav .explore{display:none}.tryDock{gap:10px}.miniFrame{width:102px;height:65px}}
+@media(max-width:600px){
+ .tryDock{padding:2px 10px 2px 1px;gap:5px}.miniFrame{width:82px;height:57px}.dockLabel{font-size:1.22rem}.dockLabel small{font-size:.56rem;letter-spacing:.08em;margin-top:3px}
+ .tryDock svg{width:15px;margin-left:3px}.filmNav{bottom:22px}.filmKeys{gap:8px}.ticks button{width:21px}
+ .mirrorControls{padding:4px 6px;max-width:100%}.mirrorControls button{flex-direction:column;min-width:66px;font-size:.72rem;gap:3px;height:51px}
+ .mirrorControls label{flex-wrap:wrap;gap:0;justify-content:space-between;max-width:154px;padding:0 13px}
+ .mirrorControls input{order:1;width:100%;height:25px}.mirrorFooter{gap:12px}.mirrorFooter small{font-size:.69rem}
+ .exitMirror{width:43px;height:43px}.mirrorHeader{top:max(24px,env(safe-area-inset-top))}.mirrorTag{font-size:.63rem}
+}
+@media(max-width:374px){.ticks button{width:14px}.tryDock svg{display:none}.miniFrame{width:72px}.tryDock{padding-right:12px}}
+@media(max-height:520px){.mirrorHeader{top:12px}.mirrorHeader h2{font-size:1.8rem;margin-top:4px}.mirrorFooter{bottom:14px;gap:8px}.mirrorFooter small,.tracking .mirrorStatus{display:none}}
+@media(prefers-reduced-motion:reduce){dialog.mirror::backdrop,.mirrorHeader,.mirrorFooter,.mirrorControls{animation:none}}
+.mirrorHeader>div:first-child{max-width:62%;min-width:0}
+.mirrorHeader h2{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.finishName{font-weight:420;font-size:.94rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mirrorTools,.pickRow,.pickList{display:flex;align-items:center;gap:12px}
+.keepFrame,.stepFrame{height:50px;width:50px;border:1px solid #ffffff82;background:#1010103d;backdrop-filter:blur(16px);border-radius:50%;flex:none}
+.keepFrame:hover,.stepFrame:hover{background:#ffffff45}
+.keepFrame[aria-pressed=true]{background:#fff;color:#9e432e}
+.keepFrame[aria-pressed=true] svg{fill:currentColor;animation:rise .36s var(--ease)}
+.mirrorFooter{gap:9px;bottom:max(2.4vh,env(safe-area-inset-bottom))}
+.mirrorFooter small{font-size:.72rem}
+.mirrorStatus{font-size:.87rem}
+.stepFrame{width:39px;height:39px}
+.previous svg{transform:rotate(180deg)}
+.pickRow{max-width:100%;animation:rise .55s var(--ease)}
+.pickList{position:relative;max-width:min(65vw,752px);overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;gap:8px;padding:5px;touch-action:pan-x}
+.pickList::-webkit-scrollbar{display:none}
+.pickList button{flex:0 0 99px;overflow:hidden;padding:2px 3px 6px;display:grid;grid-template-columns:100%;gap:1px;justify-items:center;background:#f8f6f1e8;color:#171512;border-radius:4px;font-size:.74rem;font-weight:550}
+.pickList img,.pickList svg{height:42px;width:100%;object-fit:contain;transition:transform .42s var(--ease)}
+.pickList span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickList button:hover img{transform:scale(1.1)}
+.pickList button[aria-pressed=true]{outline:1.5px solid #fff;outline-offset:2px;background:#fff;box-shadow:inset 0 -3px 0 #b68552}
+.pickList button[aria-busy=true] img{opacity:.5}
+.frameNotice{position:absolute;z-index:1;right:var(--gutter);top:calc(5vh + 60px);padding:9px 15px;background:#1b1916c7;backdrop-filter:blur(10px);font-size:.84rem;border-radius:4px}
+.frameNotice:empty{display:none}
+.mirrorControls{background:#19181691;backdrop-filter:blur(15px);color:white;border-radius:5px;padding:2px 8px}
+.mirrorControls label{border-color:#fff4}
+.mirrorControls button{height:40px}
+.mirrorControls button:hover{background:#fff2}
+.mirrorControls input{accent-color:#fff}
+.mirrorControls output{color:white}
+@media(max-height:720px),(max-width:740px){
+ .pickList{max-width:calc(100vw - 2 * var(--gutter) - 84px)}
+ .pickRow{gap:5px}.stepFrame{width:34px;height:34px}
+ .pickList button{flex-basis:79px;font-size:.68rem}
+ .pickList img,.pickList svg{height:33px}
+ .mirrorFooter{gap:6px}.mirrorTools{gap:6px}.keepFrame{width:43px;height:43px}
+ .mirrorControls button{height:46px}
+ .mirrorHeader>div:first-child{max-width:60%}
+ .finishName{font-size:.8rem}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .pickRow{position:fixed;left:2vw;top:29%;bottom:4%;flex-direction:column}
+ .pickList{flex-direction:column;max-width:100px;touch-action:pan-y;overflow-y:auto;overflow-x:hidden}
+ .pickList button{flex-basis:50px;width:76px}
+ .stepFrame{height:25px;width:25px;transform:rotate(90deg)}.mirrorControls button{height:36px}
+}

@@ -1,0 +1,5 @@
+export {Scene,WebGLRenderer,PerspectiveCamera,Group,Vector3,Vector2,Box3,CatmullRomCurve3,TubeGeometry,Shape,Path,ExtrudeGeometry,ShapeGeometry,SphereGeometry,Mesh,MeshStandardMaterial,MeshPhysicalMaterial,PMREMGenerator,HemisphereLight,DirectionalLight,ACESFilmicToneMapping,DoubleSide} from 'three'
+export {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
+export {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+export {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+export {LoadingManager} from 'three'

@@ -1,0 +1,127 @@
+body.bookPage{--navy:#11203b;--paper:#fcfaf5;--rule:#cbc4b4;--rust:#ab4826;background:var(--paper);color:var(--navy)}
+.bookPage main{width:100%;max-width:none}
+.bookPage header{background:var(--paper);color:var(--navy);box-shadow:0 1px 0 #221e1614}
+.bookPage nav{overflow:clip;overflow-clip-margin:5px}
+.bookPage footer{width:calc(100% - 2 * var(--gutter));border-top:1px solid var(--rule)}
+.passHero{position:relative;isolation:isolate;display:flex;align-items:center;overflow:hidden;min-height:clamp(336px,33.333vw,850px);padding:2vw 7.1vw;background:#ead7c1}
+.passHero picture,.passHero picture img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.passHero picture img{object-fit:cover;object-position:53% center;animation:passPan 18s ease-out both}
+@keyframes passPan{from{transform:scale(1)}to{transform:scale(1.018)}}
+.passCover{animation:rise .84s var(--ease) both}
+.edition{display:flex;gap:13px;align-items:center;text-transform:uppercase;font-size:clamp(.68rem,.82vw,.98rem);font-weight:620;letter-spacing:.19em;margin-bottom:clamp(19px,1.9vw,52px)}
+.passChip{color:var(--rust);width:clamp(22px,1.88vw,38px);height:auto}
+.passCover h1,.passCover i,.passBody h2,.passText strong{font:445 clamp(4.15rem,6.8vw,11.1rem)/.86 Newsreader,Georgia,serif;letter-spacing:-.057em}
+.passCover h1{position:relative;width:fit-content}
+.passCover i{font-style:italic;font-weight:390;margin:0}
+.journey{position:absolute;left:103%;top:39%;width:1.63em;transform:rotate(-8deg);color:#ab4925;overflow:visible}
+.routeLine{animation:dashTrail 8s linear infinite}
+.airplane{transform-origin:84% 21%;animation:flight 5s ease-in-out infinite}
+@keyframes dashTrail{to{stroke-dashoffset:-80}}
+@keyframes flight{0%,100%{transform:translate(-1px,2px) rotate(3deg)}50%{transform:translate(3px,-3px) rotate(-5deg)}}
+.passCover p{color:#363b45;font-size:clamp(.95rem,1.23vw,1.5rem);line-height:1.42;max-width:35ch;margin:clamp(15px,1.4vw,33px) 0;animation:rise .9s .08s var(--ease) backwards}
+.quickTry{position:relative;background:var(--navy);padding:0 23px;min-height:clamp(44px,3.6vw,63px);color:var(--paper);border-radius:4px;font-weight:550;letter-spacing:.018em;gap:12px;animation:rise .87s .15s var(--ease) backwards}
+.quickTry svg:last-child{margin-left:13px;transition:transform .35s}
+.quickTry:hover{background:#263c58;transform:translateY(-2px)}
+.quickTry:hover svg:last-child,.passTile:hover .passText svg{transform:translateX(4px)}
+.journal{margin:0 6vw 5vw}
+.journalBar,.passTabs,.passTools,.passLinks,.pageTitle{display:flex;align-items:center;gap:clamp(19px,2.35vw,44px)}
+.journalBar{border-bottom:1px solid var(--rule);justify-content:space-between;padding-top:clamp(16px,1.55vw,32px)}
+.passTabs button{position:relative;padding:10px 0 21px;gap:9px;font-size:clamp(.98rem,1.19vw,1.55rem);font-weight:450;letter-spacing:-.015em;color:#555a62;white-space:nowrap}
+.passTabs button[aria-pressed=true],.passTabs button:hover{color:var(--navy)}
+.passTabs button[aria-pressed=true]{font-weight:630}
+.passTabs button:after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--navy);transform:scaleX(0);transition:transform .4s var(--ease)}
+.passTabs button[aria-pressed=true]:after{transform:scaleX(1)}
+.passTabs sup{font:540 .73em DM,sans-serif;margin-left:-3px;align-self:flex-start;color:#776f65}
+.passTabs button[aria-pressed=true] svg{color:var(--rust)}
+.passTool{font-size:.87rem;font-weight:510;padding:7px 0 17px}
+.passTool:hover,.passLinks button:hover,.passCard .under:hover{color:var(--rust)}
+.pageTitle{justify-content:space-between;align-items:baseline;padding:clamp(32px,2.9vw,61px) 0 clamp(17px,1.6vw,35px)}
+.pageTitle h2{font-size:clamp(2rem,2.95vw,4rem);line-height:1;letter-spacing:-.044em;animation:rise .6s var(--ease)}
+.pageTitle span{font-size:.82rem;color:#625f58;white-space:nowrap}
+.passGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 1.7vw;perspective:1400px}
+.passGrid>*{animation:pageIn .62s var(--ease) backwards;transform-origin:left center}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px) rotateY(-8deg)}to{opacity:1;transform:none}}
+.passGrid>:nth-child(2){animation-delay:.06s}
+.passGrid>:nth-child(3){animation-delay:.12s}
+.ink0{--stamp:#a33b28;--wash:#f8e9de;--angle:-11deg}
+.ink1{--stamp:#1f6280;--wash:#e3edf0;--angle:7deg}
+.ink2{--stamp:#21705d;--wash:#e2eee4;--angle:-8deg}
+.passTile,.passCard{position:relative;isolation:isolate;overflow:hidden;border:1px solid #cac4b566;background:#fffdf8;box-shadow:0 2px 1px #55432709,0 9px 22px #60452908;border-radius:8px;transition:transform .55s var(--ease),box-shadow .55s}
+.passTile{display:flex;flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start;text-align:left}
+.passTile:hover,.passCard:hover{transform:translateY(-4px);box-shadow:0 12px 30px #60452916}
+.stampArt,.passVisual{position:relative;display:grid;place-items:center;isolation:isolate;aspect-ratio:2.06;overflow:hidden;color:var(--stamp);background:radial-gradient(ellipse at 45% 45%,#fffcf373,transparent 82%),var(--wash);border-bottom:1px dashed color-mix(in srgb,var(--stamp) 35%,transparent)}
+.engraving{position:absolute;inset:0;width:100%;height:100%;opacity:.15;z-index:-1}
+.folio{position:absolute;left:19px;top:17px;font:500 .82rem/1 'Courier New',monospace;letter-spacing:.1em;border-bottom:1px solid;padding:0 0 3px}
+.inkStamp{position:absolute;height:88%;max-width:90%;transform:rotate(var(--angle));mix-blend-mode:multiply;animation:stampIn .64s .18s var(--ease) backwards;transition:transform .6s var(--ease)}
+.inkStamp text{font:750 13px DM,sans-serif;fill:currentColor;stroke:none;letter-spacing:2px}
+.passTile:hover .inkStamp{transform:rotate(0) scale(1.065)}
+@keyframes stampIn{0%{opacity:0;transform:scale(1.28) rotate(calc(var(--angle) - 6deg))}42%{opacity:1;transform:scale(.955) rotate(var(--angle))}100%{transform:scale(1) rotate(var(--angle))}}
+.passText{display:grid;gap:9px;padding:clamp(18px,1.7vw,38px);font-size:clamp(.92rem,1.07vw,1.16rem);line-height:1.5;font-weight:400;color:#53575c}
+.passText strong,.passBody .passCard h2{display:flex;align-items:center;justify-content:space-between;font-size:clamp(1.9rem,2.35vw,3.4rem);line-height:1.1;letter-spacing:-.04em;color:var(--navy)}
+.passText strong svg{transition:transform .4s var(--ease);width:24px;height:24px}
+.passObject{position:absolute;width:76%;height:86%;display:grid;place-items:center}
+.passObject img,.passObject svg{width:100%;max-height:100%;object-fit:contain}
+.passObject+.inkStamp{height:33%;bottom:6%;left:3%;opacity:.89}
+.passCard{--pad:clamp(16px,1.65vw,34px);padding:0 var(--pad) var(--pad)}
+.passVisual{margin-inline:calc(-1 * var(--pad))}
+.removeStyle{position:absolute;top:13px;right:13px;width:37px;height:37px;background:#fffdf8;border-radius:50%;color:var(--stamp)}
+.removeStyle:not(.trash) svg{fill:currentColor}
+.removeStyle:hover{transform:scale(1.07)}
+.passDate{font-size:.67rem;letter-spacing:.1em;text-transform:uppercase;color:var(--stamp);margin:22px 0 10px;font-weight:630}
+.passBody .passCard h2{overflow-wrap:anywhere}
+.passCard p{margin:5px 0 14px;font-weight:420;color:#53575c;overflow-wrap:anywhere}
+.passLinks{gap:16px;flex-wrap:wrap}
+.passCard .under{border-bottom:1px solid;padding:8px 0;gap:9px}
+.passCard .under:after{display:none}
+.passCard .under svg{width:17px;height:17px;fill:none}
+.passSource{position:absolute;inset:0;opacity:0;pointer-events:none}
+.passSource canvas{width:100%;height:100%;max-height:none}
+.passLaunch[aria-busy=true]{cursor:progress;opacity:.7}
+@media(max-width:1040px){
+ .journey{width:1.35em}.journal{margin-inline:4vw}.passHero{padding-left:5vw}
+ .passTabs,.passTools{gap:18px}.passTabs button{gap:7px;font-size:.93rem}
+ .stampArt,.passVisual{aspect-ratio:1.63}
+}
+@media(max-width:870px){
+ .passHero{min-height:310px;padding-left:4vw}.passCover p{max-width:32ch;font-size:.9rem}
+ .journey{width:1.16em;top:55%}.passCover h1,.passCover i{font-size:7vw}
+ .passTools{gap:12px}.passTool{font-size:.8rem;gap:4px}
+ .passTabs{gap:14px}.passTabs button{font-size:.87rem;gap:5px}.passTabs button svg{width:17px}
+ .passGrid{gap:16px}.passText,.passCard{--pad:15px}.folio{font-size:.67rem;top:12px;left:12px}
+ .passText strong,.passBody .passCard h2{font-size:1.65rem}
+}
+@media(max-width:760px){
+ .journalBar{flex-direction:column-reverse;gap:4px;padding-top:12px;align-items:stretch}
+ .passTools{justify-content:flex-end;gap:22px}.passTool{padding:5px 0}
+ .passTabs{justify-content:space-between;gap:4px}
+ .passTabs button{padding:10px 0 14px}
+ .passGrid{grid-template-columns:1fr 1fr}.passGrid .passTile:nth-child(3){grid-column:1/-1}
+ .passGrid .passTile:nth-child(3) .stampArt{aspect-ratio:3}
+ .passCover p{max-width:28ch}
+}
+@media(max-width:680px){
+ .passHero{min-height:max(430px,122vw);align-items:flex-start;padding:7vw 6vw 0}
+ .passHero picture img{object-position:55% 65%}
+ .passCover h1,.passCover i{font-size:clamp(3rem,10.7vw,4rem);line-height:.98}
+ .passCover h1 br{display:none}.passCover i:before{content:' '}
+ .journey{left:88%;width:1.55em;top:156%;transform:rotate(18deg)}
+ .edition{font-size:.63rem;margin-bottom:16px}
+ .passCover p{font-size:.96rem;margin:11px 0 16px;max-width:33ch}
+ .quickTry{font-size:.83rem;padding:0 17px;min-height:41px}
+ .pageTitle{flex-wrap:wrap;gap:5px;padding:23px 0 18px}
+ .pageTitle span{font-size:.73rem}
+ .journal{margin:0 5vw 42px}
+}
+@media(max-width:540px){
+ .passGrid{grid-template-columns:1fr;gap:19px}
+ .passTabs button{display:grid;grid-template-columns:auto auto;justify-items:center;gap:4px;font-size:clamp(.72rem,3.3vw,.94rem)}
+ .passTabs button svg{grid-column:1/-1;width:21px;height:21px}
+ .passTabs sup{margin:0}
+ .stampArt,.passVisual,.passGrid .passTile:nth-child(3) .stampArt{aspect-ratio:2.2}
+ .passText strong,.passBody .passCard h2{font-size:1.95rem}
+ .passText{gap:5px}
+ .passCover h1,.passCover i{font-size:10.9vw}
+ .journey{left:84%;width:1.3em;top:200%}
+ .pageTitle{flex-direction:column}
+}
+@media(max-width:360px){.journey{display:none}.passCover p{font-size:.9rem}}

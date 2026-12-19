@@ -1,0 +1,9 @@
+{
+  "name": "refit-development-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.180.0",
+    "playwright-core": "1.61.1"
+  }
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "RF-101",
+    "name": "Orion",
+    "colour": "Ink blue",
+    "width": 52,
+    "height": 41,
+    "power": 2.85,
+    "price": 1490,
+    "adjustable": false
+  },
+  {
+    "id": "RF-102",
+    "name": "Orion Air",
+    "colour": "Brushed gold",
+    "width": 52,
+    "height": 41,
+    "power": 2.85,
+    "price": 1690,
+    "adjustable": true
+  },
+  {
+    "id": "RF-103",
+    "name": "Mira",
+    "colour": "Olive",
+    "width": 49,
+    "height": 38,
+    "power": 2.6,
+    "price": 1290,
+    "adjustable": true
+  },
+  {
+    "id": "RF-104",
+    "name": "Arlo",
+    "colour": "Honey",
+    "width": 49,
+    "height": 39,
+    "power": 2.8,
+    "price": 1390,
+    "adjustable": false
+  },
+  {
+    "id": "RF-105",
+    "name": "Vale",
+    "colour": "Carbon",
+    "width": 47,
+    "height": 37,
+    "power": 2.55,
+    "price": 1790,
+    "adjustable": true
+  },
+  {
+    "id": "RF-106",
+    "name": "Nova",
+    "colour": "Sky",
+    "width": 55,
+    "height": 43,
+    "power": 3.4,
+    "price": 1790,
+    "adjustable": true
+  },
+  {
+    "id": "RF-107",
+    "name": "June",
+    "colour": "Crystal",
+    "width": 51,
+    "height": 40,
+    "power": 2,
+    "price": 1890,
+    "adjustable": false
+  },
+  {
+    "id": "RF-108",
+    "name": "Remi",
+    "colour": "Clay",
+    "width": 48,
+    "height": 42,
+    "power": 2.4,
+    "price": 1490,
+    "adjustable": true
+  },
+  {
+    "id": "RF-109",
+    "name": "Aero",
+    "colour": "Gunmetal",
+    "width": 50,
+    "height": 37,
+    "power": 2.9,
+    "price": 1690,
+    "adjustable": true
+  },
+  {
+    "id": "RF-110",
+    "name": "Kite",
+    "colour": "Cocoa",
+    "width": 52,
+    "height": 39,
+    "power": 3.7,
+    "price": 1290,
+    "adjustable": false
+  },
+  {
+    "id": "RF-111",
+    "name": "Cove",
+    "colour": "Jade",
+    "width": 46,
+    "height": 35,
+    "power": 3,
+    "price": 1590,
+    "adjustable": false
+  },
+  {
+    "id": "RF-112",
+    "name": "Faye",
+    "colour": "Espresso",
+    "width": 54,
+    "height": 40,
+    "power": 2.4,
+    "price": 1850,
+    "adjustable": true
+  },
+  {
+    "id": "RF-113",
+    "name": "Briar",
+    "colour": "Gold",
+    "width": 45,
+    "height": 36,
+    "power": 2,
+    "price": 990,
+    "adjustable": true
+  },
+  {
+    "id": "RF-114",
+    "name": "Ollie",
+    "colour": "Sand",
+    "width": 57,
+    "height": 38,
+    "power": 3,
+    "price": 1500,
+    "adjustable": false
+  }
+]

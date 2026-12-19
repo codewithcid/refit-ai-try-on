@@ -1,0 +1,51 @@
+@font-face{font-family:Newsreader;src:url(assets/display.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth iframe{pointer-events:none}
+.page,.card,.passport{animation:none}
+body{background:radial-gradient(85% 590px at 3% 12%,#eaeafc 0,transparent 72%),radial-gradient(74% 570px at 95% 24%,#e2f6f3 0,transparent 75%),#f8f9fd}
+header{background:linear-gradient(110deg,#ffffffec,#ffffffcc);border-bottom:1px solid #fff;box-shadow:0 2px 22px #18175706}
+.top{height:86px}
+.brand{letter-spacing:-1.3px}
+.object{display:inline-block;flex:none;width:37px;aspect-ratio:1;background:url(assets/objects.png) 0 0/200% 200% no-repeat;filter:drop-shadow(0 4px 4px #25275c17);pointer-events:none}
+.object-fit{background-position:100% 0}
+.object-lens{background-position:0 100%}
+.object-passport{background-position:100% 100%}
+nav{gap:3px}
+nav a{isolation:isolate;position:relative;color:#444965;font-weight:720;letter-spacing:-.025em;padding:6px 15px 6px 10px;gap:5px}
+nav a[aria-current],nav a:hover{background:transparent;color:var(--ink)}
+nav .object{transition:transform .52s var(--ease),filter .52s}
+nav a:hover .object{transform:translateY(-3px) rotate(-6deg) scale(1.13);filter:drop-shadow(0 5px 5px #17254a36)}
+nav a:hover{color:#075c62}
+.rail{position:absolute;left:0;top:0;border-radius:17px;background:linear-gradient(160deg,#f4f6ff,#e2e6fb);box-shadow:inset 0 1px 2px white,inset 0 0 0 1px #d6def6,0 3px 6px #25295709}
+.intro.home h1{font-size:clamp(3.5rem,5.7vw,5.1rem);letter-spacing:-.071em;font-weight:700;line-height:1}
+h1 i{font:italic 455 1.08em/.95 Newsreader,Georgia,serif;letter-spacing:-.061em;font-optical-sizing:auto}
+.intro.home p{margin-top:10px}
+.home em{font-family:Newsreader,serif;font-style:italic;margin-left:2px}
+.guide,.outline{background:linear-gradient(to bottom,#fff,#ffffffa1);border-color:#fff;box-shadow:0 3px 10px #1516460b,0 0 0 1px #dfe2ed}
+.art img{transition:scale 1.1s var(--ease)}
+.card:hover img{transform:none;scale:1.045}
+.card,.passport{position:relative;isolation:isolate;border:1px solid white;box-shadow:0 16px 32px -20px #19214d21,0 3px 8px #18224f04,0 0 0 1px #11144708}
+.card{border-radius:30px}
+.card:after,.passport:after{content:'';inset:0;position:absolute;pointer-events:none;background:radial-gradient(ellipse 300px 240px at var(--mx,50%) var(--my,50%),#d7dfff55,transparent);opacity:0;transition:opacity .45s;z-index:-1}
+.lens:after{background:radial-gradient(ellipse 300px 240px at var(--mx,50%) var(--my,50%),#d1faf055,transparent)}
+.card:hover:after,.passport:hover:after{opacity:1}
+.cardbody .row:first-child{gap:10px;margin-left:-6px}
+.cardbody .object{width:54px}
+.cardbody h2{font-weight:730;font-size:2.13rem}
+.cardbody{padding:21px 30px 29px}
+.cardbody p{margin:7px 0 21px}
+.primary{background:linear-gradient(135deg,#25295b,#0d1237);border:1px solid #10163c;box-shadow:inset 0 1px 0 #ffffff35,0 5px 11px #1b1c481a}
+.passport{background:linear-gradient(120deg,#fff,#f4f7ff 53%,#e5edff 83%,#ddf5f4);padding:16px 28px 16px 22px}
+.passport .object{width:67px}
+.passport:before{content:'';position:absolute;top:-80px;right:16%;width:33%;height:240px;border-radius:50%;background:repeating-radial-gradient(ellipse at 48% 52%,transparent 0 5px,#7979dc20 6px,transparent 7px);transform:skewX(-28deg);mask-image:linear-gradient(90deg,transparent,black,transparent);z-index:-1}
+.passport .openlabel{font-weight:720}
+.passport small{margin-top:2px}
+@media(max-height:820px) and (min-width:801px){.top{height:75px}.intro.home h1{font-size:4rem}.cardbody{padding:17px 25px 23px}.cardbody p{margin:6px 0 17px}.passport{padding-block:11px}.passport .object{width:57px}}
+@media(min-width:801px) and (max-width:1030px){nav{left:55%}nav a{padding:7px 10px 7px 6px}nav .object{width:32px}.cardbody{padding:18px 21px 23px}.cardbody h2{font-size:1.9rem}}
+@media(max-width:800px){.top{height:116px;padding-top:13px}nav{bottom:8px}nav a{padding:4px 13px 4px 8px;font-size:.9rem}.passport{padding:13px;gap:10px}.cardbody{padding:18px 22px 22px}.cardbody .object{width:48px}.cardbody h2{font-size:1.84rem}.intro.home{margin:28px 0 22px}.intro.home p{font-size:.99rem}.card{border-radius:23px}.passport .object{width:52px}.cardbody .row:last-child{gap:6px}}
+@media(min-width:685px) and (max-width:800px){.page{max-width:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cardbody{padding:15px 18px 21px}.cardbody .row:last-child{gap:3px;justify-content:space-between}.cardbody .primary,.cardbody .text{font-size:.85rem;gap:6px;padding:0 11px}.cardbody .text{padding:0 4px}.cardbody p{font-size:.94rem;margin:7px 0 18px}.passport .openlabel{display:block}.passport>svg{margin-left:0}.intro.home h1{font-size:3.75rem}.art{aspect-ratio:1.97}.lens .art{background:#b6f0e4}.lens .art img{object-fit:contain}.bridge{left:12.5%;right:12.5%}}
+@media(max-width:610px){.top{height:129px}nav{bottom:6px}nav a{flex:1;flex-direction:column;font-size:.77rem;gap:1px;padding:4px 0 6px}nav .object{width:34px}.intro.home h1{font-size:3.25rem}.intro.home p{font-size:.94rem;line-height:1.55}.passport .object{width:45px}.passport{gap:6px}.cardbody{padding:15px 20px 21px}.cardbody p{margin:6px 0 17px}.local{font-size:.76rem}.tools{gap:13px}.passport:before{display:none}}
+@media(max-width:360px){.cardbody{padding-inline:14px}.cardbody .primary{padding-inline:12px}.primary,.text{gap:5px}.intro.home h1{font-size:2.85rem}}
+h1 i{margin-left:.065em}
+@media(min-width:685px) and (max-width:800px){.art{aspect-ratio:2.3}.lens .art img{object-fit:cover}.bridge{left:17%;right:17%}}
